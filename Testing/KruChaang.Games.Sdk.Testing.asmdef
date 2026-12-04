@@ -1,0 +1,18 @@
+{
+  "name": "KruChaang.Games.Sdk.Testing",
+  "rootNamespace": "KruChaang.Games.Testing",
+  "references": [
+    "KruChaang.Games.Sdk",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
