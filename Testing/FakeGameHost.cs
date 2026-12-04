@@ -45,12 +45,24 @@ namespace KruChaang.Games.Testing
 
         public void SetPaused(bool paused) => LaunchedGame?.SetPaused(paused);
 
-        public void End() => LaunchedGame?.End();
+        public void End()
+        {
+            var game = LaunchedGame;
+            LaunchedGame = null;
+            game?.End();
+        }
 
         public void RequestExit()
         {
+            var game = LaunchedGame;
+            if (game == null)
+            {
+                return;
+            }
+
+            LaunchedGame = null;
             FakeQuestions.LastSession?.Close();
-            LaunchedGame?.End();
+            game.End();
             FakeSave.Flush();
             ExitRequested?.Invoke();
         }
@@ -63,8 +75,8 @@ namespace KruChaang.Games.Testing
             }
 
             FakePlayer.IsGuest = false;
-            SignInRequested?.Invoke();
             RequestExit();
+            SignInRequested?.Invoke();
         }
     }
 }

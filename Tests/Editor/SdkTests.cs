@@ -132,13 +132,14 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
-        public void FakeTheme_HasColorsAndDoesNotThrowWithoutFonts()
+        public void FakeTheme_ColorsDifferAndFontsReadWithoutThrowingAndAreTheSame()
         {
             var theme = new FakeTheme();
 
             Assert.AreNotEqual(theme.Surface, theme.Text);
             Assert.AreNotEqual(theme.Positive, theme.Negative);
-            Assert.DoesNotThrow(() => Assert.AreEqual(theme.Font == null, theme.BoldFont == null));
+            Assert.DoesNotThrow(() => _ = theme.Font);
+            Assert.AreSame(theme.Font, theme.BoldFont);
         }
     }
 
@@ -257,7 +258,16 @@ namespace KruChaang.Games.Tests
             public void ExitFromGame() => _host.RequestExit();
 
             public void SetPaused(bool paused) => Calls.Add($"SetPaused({paused})");
-            public void End() => Calls.Add("End");
+            public bool ExitInEnd;
+
+            public void End()
+            {
+                Calls.Add("End");
+                if (ExitInEnd)
+                {
+                    _host.RequestExit();
+                }
+            }
         }
 
         [Test]
@@ -281,6 +291,38 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void RequestExit_CalledTwice_EndsGameOnce()
+        {
+            var host = new FakeGameHost();
+            var game = new Game();
+            host.Launch(game, null);
+
+            var raised = 0;
+            host.ExitRequested += () => raised++;
+
+            game.ExitFromGame();
+            game.ExitFromGame();
+
+            CollectionAssert.AreEqual(new[] { "Launch", "End" }, game.Calls);
+            Assert.AreEqual(1, raised);
+        }
+
+        [Test]
+        public void RequestExit_FromInsideEnd_RaisesOnceWithoutRecursion()
+        {
+            var host = new FakeGameHost();
+            var game = new Game { ExitInEnd = true };
+            host.Launch(game, null);
+            var raised = 0;
+            host.ExitRequested += () => raised++;
+
+            game.ExitFromGame();
+
+            CollectionAssert.AreEqual(new[] { "Launch", "End" }, game.Calls);
+            Assert.AreEqual(1, raised);
+        }
+
+        [Test]
         public void RequestSignIn_AsGuest_ClearsGuestRaisesAndEndsGame()
         {
             var host = new FakeGameHost();
@@ -288,11 +330,19 @@ namespace KruChaang.Games.Tests
             host.Launch(game, null);
             host.FakePlayer.IsGuest = true;
             var raised = 0;
-            host.SignInRequested += () => raised++;
+            var order = new System.Collections.Generic.List<string>();
+            host.ExitRequested += () => order.Add("Exit");
+            host.SignInRequested += () =>
+            {
+                raised++;
+                order.Add("SignIn");
+            };
 
             Assert.IsTrue(host.Entitlements.GetProduct("full").NeedsSignIn);
             host.RequestSignIn();
 
+            CollectionAssert.AreEqual(new[] { "Exit", "SignIn" }, order);
+            CollectionAssert.AreEqual(new[] { "Launch", "End" }, game.Calls);
             Assert.AreEqual(1, raised);
             Assert.IsFalse(host.Player.IsGuest);
             Assert.IsFalse(host.Entitlements.GetProduct("full").NeedsSignIn);
@@ -323,7 +373,7 @@ namespace KruChaang.Games.Tests
             host.Launch(game, null);
             host.SetPaused(true);
             host.SetPaused(false);
-            host.End();
+            game.ExitFromGame();
 
             CollectionAssert.AreEqual(new[] { "Launch", "SetPaused(True)", "SetPaused(False)", "End" }, game.Calls);
         }

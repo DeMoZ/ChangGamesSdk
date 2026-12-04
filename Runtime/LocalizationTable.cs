@@ -56,7 +56,6 @@ namespace KruChaang.Games
                 return true;
             }
 
-            text = null;
             if (_columns.TryGetValue(FallbackLanguage, out var english) && Read(row, english, out text))
             {
                 return true;
