@@ -56,7 +56,14 @@ namespace KruChaang.Games
                 return true;
             }
 
-            return _columns.TryGetValue(FallbackLanguage, out var english) && Read(row, english, out text);
+            text = null;
+            if (_columns.TryGetValue(FallbackLanguage, out var english) && Read(row, english, out text))
+            {
+                return true;
+            }
+
+            text = null;
+            return false;
         }
 
         private static bool Read(string[] row, int column, out string text)
@@ -71,7 +78,7 @@ namespace KruChaang.Games
             var record = new List<string>();
             var field = new StringBuilder();
             var quoted = false;
-            var i = csv.Length > 0 && csv[0] == '﻿' ? 1 : 0;
+            var i = csv.Length > 0 && csv[0] == '\uFEFF' ? 1 : 0;
 
             void EndField()
             {

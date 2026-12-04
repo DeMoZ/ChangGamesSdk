@@ -34,7 +34,9 @@ namespace KruChaang.Games.Testing
 
         public void Purchase(string productId, Action<PurchaseResult> onDone)
         {
-            var result = _player.IsGuest ? PurchaseResult.NeedsSignIn : ResultToReturn;
+            var result = _player.IsGuest
+                ? PurchaseResult.NeedsSignIn
+                : !CanPurchase ? PurchaseResult.NotAvailable : ResultToReturn;
             if (result == PurchaseResult.Success)
             {
                 Grant(productId);

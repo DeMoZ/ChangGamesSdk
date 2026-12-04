@@ -23,6 +23,11 @@ namespace KruChaang.Games.Testing
 
         public IQuestionSession Open(QuestionPreset preset, RectTransform area)
         {
+            if (!GetAvailability(preset).IsAvailable)
+            {
+                return null;
+            }
+
             LastSession?.Close();
             LastSession = new FakeQuestionSession(preset, area);
             return LastSession;

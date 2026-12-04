@@ -6,7 +6,7 @@ namespace KruChaang.Games
     public class GameSaveSlot
     {
         public int Version;
-        public int MergeRank;
+        public long MergeRank;
         public string Json;
     }
 }

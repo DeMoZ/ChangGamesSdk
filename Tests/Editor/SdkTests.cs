@@ -12,13 +12,19 @@ namespace KruChaang.Games.Tests
         public void StoreThenLoad_ReturnsSameSlot()
         {
             var save = new MemoryGameSave();
-            Assert.IsNull(save.Load());
+            var empty = save.Load();
+            Assert.IsNotNull(empty);
+            Assert.IsNull(empty.Json);
 
-            save.Store(new GameSaveSlot { Version = 3, MergeRank = 42, Json = "{\"a\":1}" });
+            var original = new GameSaveSlot { Version = 3, MergeRank = 5000000000L, Json = "{\"a\":1}" };
+            save.Store(original);
+            original.Version = 9;
+            original.MergeRank = 1;
+            original.Json = "changed";
 
             var slot = save.Load();
             Assert.AreEqual(3, slot.Version);
-            Assert.AreEqual(42, slot.MergeRank);
+            Assert.AreEqual(5000000000L, slot.MergeRank);
             Assert.AreEqual("{\"a\":1}", slot.Json);
         }
 
@@ -83,6 +89,18 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void CannotPurchase_ReturnsNotAvailableWithoutGrant()
+        {
+            var entitlements = new FakeEntitlements(new FakePlayerContext()) { CanPurchase = false };
+            PurchaseResult? result = null;
+
+            entitlements.Purchase("full", r => result = r);
+
+            Assert.AreEqual(PurchaseResult.NotAvailable, result);
+            Assert.IsFalse(entitlements.Has("full"));
+        }
+
+        [Test]
         public void ConfiguredResult_IsReturnedWithoutGrant()
         {
             var entitlements = new FakeEntitlements(new FakePlayerContext()) { ResultToReturn = PurchaseResult.Cancelled };
@@ -92,6 +110,35 @@ namespace KruChaang.Games.Tests
 
             Assert.AreEqual(PurchaseResult.Cancelled, result);
             Assert.IsFalse(entitlements.Has("full"));
+        }
+    }
+
+    public class FakeAudioThemeTests
+    {
+        [Test]
+        public void FakeAudio_CountsPlaysAndKeepsLastClip()
+        {
+            var audio = new FakeAudio();
+            var clip = AudioClip.Create("c", 1, 1, 44100, false);
+
+            audio.PlayOneShot(clip, 1f);
+            audio.PlayOneShot(null, 0.5f);
+            audio.Muted = true;
+
+            Assert.AreEqual(2, audio.PlayCount);
+            Assert.IsNull(audio.LastClip);
+            Assert.IsTrue(audio.Muted);
+            Object.DestroyImmediate(clip);
+        }
+
+        [Test]
+        public void FakeTheme_HasColorsAndDoesNotThrowWithoutFonts()
+        {
+            var theme = new FakeTheme();
+
+            Assert.AreNotEqual(theme.Surface, theme.Text);
+            Assert.AreNotEqual(theme.Positive, theme.Negative);
+            Assert.DoesNotThrow(() => Assert.AreEqual(theme.Font == null, theme.BoldFont == null));
         }
     }
 
@@ -171,6 +218,18 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void Open_ReturnsNullForUnavailablePreset()
+        {
+            var service = new FakeQuestionService();
+            var preset = new QuestionPreset { Kind = QuestionKind.BuildSentence };
+            service.SetAvailability(preset, new QuestionAvailability(QuestionAvailabilityState.Unsupported));
+
+            Assert.IsNull(service.Open(preset, _area));
+            Assert.IsNull(service.LastSession);
+            Assert.AreEqual(0, _area.childCount);
+        }
+
+        [Test]
         public void OpeningSecondSession_ClosesFirst()
         {
             var service = new FakeQuestionService();
@@ -187,27 +246,46 @@ namespace KruChaang.Games.Tests
         {
             public readonly System.Collections.Generic.List<string> Calls = new System.Collections.Generic.List<string>();
 
-            public void Launch(IGameHost host, RectTransform root) => Calls.Add("Launch");
+            private IGameHost _host;
+
+            public void Launch(IGameHost host, RectTransform root)
+            {
+                _host = host;
+                Calls.Add("Launch");
+            }
+
+            public void ExitFromGame() => _host.RequestExit();
+
             public void SetPaused(bool paused) => Calls.Add($"SetPaused({paused})");
             public void End() => Calls.Add("End");
         }
 
         [Test]
-        public void RequestExit_RaisesExitRequested()
+        public void RequestExit_ClosesSessionEndsGameFlushesAndRaises()
         {
             var host = new FakeGameHost();
+            var game = new Game();
+            var area = new GameObject("Area", typeof(RectTransform));
+            host.Launch(game, (RectTransform)area.transform);
+            var session = host.Questions.Open(new QuestionPreset(), (RectTransform)area.transform);
             var raised = 0;
             host.ExitRequested += () => raised++;
 
-            host.RequestExit();
+            game.ExitFromGame();
 
+            Assert.IsFalse(session.IsOpen);
+            CollectionAssert.Contains(game.Calls, "End");
+            Assert.AreEqual(1, host.FakeSave.FlushCount);
             Assert.AreEqual(1, raised);
+            Object.DestroyImmediate(area);
         }
 
         [Test]
-        public void RequestSignIn_RaisesEventAndClearsGuest()
+        public void RequestSignIn_AsGuest_ClearsGuestRaisesAndEndsGame()
         {
             var host = new FakeGameHost();
+            var game = new Game();
+            host.Launch(game, null);
             host.FakePlayer.IsGuest = true;
             var raised = 0;
             host.SignInRequested += () => raised++;
@@ -218,6 +296,22 @@ namespace KruChaang.Games.Tests
             Assert.AreEqual(1, raised);
             Assert.IsFalse(host.Player.IsGuest);
             Assert.IsFalse(host.Entitlements.GetProduct("full").NeedsSignIn);
+            CollectionAssert.Contains(game.Calls, "End");
+        }
+
+        [Test]
+        public void RequestSignIn_NotGuest_DoesNothing()
+        {
+            var host = new FakeGameHost();
+            var game = new Game();
+            host.Launch(game, null);
+            var raised = 0;
+            host.SignInRequested += () => raised++;
+
+            host.RequestSignIn();
+
+            Assert.AreEqual(0, raised);
+            CollectionAssert.DoesNotContain(game.Calls, "End");
         }
 
         [Test]
@@ -286,6 +380,8 @@ namespace KruChaang.Games.Tests
 
             Assert.IsFalse(table.TryGet("Nope", "English", out var text));
             Assert.IsNull(text);
+            Assert.IsFalse(table.TryGet(null, "English", out text));
+            Assert.IsNull(text);
             CollectionAssert.AreEqual(new[] { "A" }, table.Keys.ToArray());
         }
 
@@ -294,13 +390,14 @@ namespace KruChaang.Games.Tests
         {
             var table = LocalizationTable.Parse("Key,English,Russian\nA,,\n");
 
-            Assert.IsFalse(table.TryGet("A", "Russian", out _));
+            Assert.IsFalse(table.TryGet("A", "Russian", out var text));
+            Assert.IsNull(text);
         }
 
         [Test]
         public void BomAndEmptyInput_AreHandled()
         {
-            var table = LocalizationTable.Parse("﻿Key,English\nA,Hello");
+            var table = LocalizationTable.Parse("\uFEFFKey,English\nA,Hello");
             Assert.IsTrue(table.TryGet("A", "English", out var text));
             Assert.AreEqual("Hello", text);
             Assert.IsFalse(LocalizationTable.Parse("").TryGet("A", "English", out _));

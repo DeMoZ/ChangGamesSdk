@@ -13,7 +13,6 @@ namespace KruChaang.Games
         public Sprite Icon;
         public TextAsset Localization;
         public string EntryAddress;
-        public int SdkMajor = SdkInfo.Major;
         public bool RequiresPlayedWords;
     }
 }

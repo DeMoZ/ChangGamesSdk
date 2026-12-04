@@ -5,8 +5,8 @@ namespace KruChaang.Games.Testing
 {
     public class FakeTheme : IGameTheme
     {
-        public TMP_FontAsset Font => TMP_Settings.defaultFontAsset;
-        public TMP_FontAsset BoldFont => TMP_Settings.defaultFontAsset;
+        public TMP_FontAsset Font => TMP_Settings.instance != null ? TMP_Settings.defaultFontAsset : null;
+        public TMP_FontAsset BoldFont => Font;
         public Color Accent { get; set; } = new Color(0.20f, 0.55f, 0.95f);
         public Color Surface { get; set; } = new Color(0.95f, 0.95f, 0.95f);
         public Color Text { get; set; } = new Color(0.10f, 0.10f, 0.10f);

@@ -49,13 +49,22 @@ namespace KruChaang.Games.Testing
 
         public void RequestExit()
         {
+            FakeQuestions.LastSession?.Close();
+            LaunchedGame?.End();
+            FakeSave.Flush();
             ExitRequested?.Invoke();
         }
 
         public void RequestSignIn()
         {
+            if (!FakePlayer.IsGuest)
+            {
+                return;
+            }
+
             FakePlayer.IsGuest = false;
             SignInRequested?.Invoke();
+            RequestExit();
         }
     }
 }

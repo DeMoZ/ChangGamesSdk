@@ -2,8 +2,7 @@
   "name": "KruChaang.Games.Sdk",
   "rootNamespace": "KruChaang.Games",
   "references": [
-    "Unity.TextMeshPro",
-    "UnityEngine.UI"
+    "Unity.TextMeshPro"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

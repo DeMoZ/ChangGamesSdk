@@ -21,13 +21,13 @@ Contract (`KruChaang.Games`):
 | Type | Members |
 |---|---|
 | `SdkInfo` | `const int Major = 0`, `const int Minor = 1` |
-| `MinigameDefinition : ScriptableObject` | `Id`, `TitleKey`, `TitleFallback`, `DescriptionKey`, `DescriptionFallback`, `Sprite Icon`, `TextAsset Localization`, `EntryAddress`, `SdkMajor`, `RequiresPlayedWords` |
+| `MinigameDefinition : ScriptableObject` | `Id`, `TitleKey`, `TitleFallback`, `DescriptionKey`, `DescriptionFallback`, `Sprite Icon`, `TextAsset Localization`, `EntryAddress`, `RequiresPlayedWords` |
 | `IMinigame` (on the entry prefab) | `Launch(IGameHost host, RectTransform root)`, `SetPaused(bool)`, `End()` |
 | `IGameHost` | `Player`, `Save`, `Questions`, `Entitlements`, `Localization`, `Audio`, `Theme`, `RequestExit()`, `RequestSignIn()` |
 | `IPlayerContext` | `IsGuest`, `NativeLanguage`, `LearnLanguage` |
-| `IGameSave` | `GameSaveSlot Load()`, `Store(GameSaveSlot)`, `Flush()` |
-| `GameSaveSlot` | `Version`, `MergeRank`, `Json` |
-| `IQuestionService` | `QuestionAvailability GetAvailability(QuestionPreset)`, `IQuestionSession Open(QuestionPreset, RectTransform area)` |
+| `IGameSave` | `GameSaveSlot Load()` (never null: an empty slot when nothing is stored), `Store(GameSaveSlot)`, `Flush()` |
+| `GameSaveSlot` | `Version`, `long MergeRank`, `Json` |
+| `IQuestionService` | `QuestionAvailability GetAvailability(QuestionPreset)`, `IQuestionSession Open(QuestionPreset, RectTransform area)` (returns null when the preset is not available) |
 | `IQuestionSession` | `event Action<AnswerResult> Answered`, `event Action Closed`, `IsOpen`, `Close()` |
 | `QuestionPreset` | `Kind` (`SelectWord`, `BuildSentence`), `Prompt` (`LearnWord`, `Translation`, `SoundOnly`), `Options`, `WordsToPlace`, `ExtraWords`, `ShowTransliteration`, `ShowTranslation` |
 | `QuestionAvailability` | `State` (`Available`, `NeedsPlayedWords`, `NeedsPlayedSentences`, `Unsupported`), `MinWords` |
@@ -39,5 +39,5 @@ Contract (`KruChaang.Games`):
 | `IGameAudio` | `Muted`, `PlayOneShot(AudioClip, float)` |
 | `IGameTheme` | `Font`, `BoldFont`, `Accent`, `Surface`, `Text`, `Positive`, `Negative` |
 
-Testing assembly: `FakeGameHost` (all services in memory; `SignInRequested` event, `RequestSignIn()` turns a guest into a signed-in player), `FakePlayerContext` (settable `IsGuest`), `MemoryGameSave`, `FakeQuestionService` (a runtime-built uGUI panel in the given area with "Right" / "Wrong" buttons and the preset described in text; also scriptable from tests: `AnswerNext(bool)`), `FakeEntitlements` (`Grant`, `Revoke`, configurable `CanPurchase` and price, `NeedsSignIn` / `PurchaseResult.NeedsSignIn` while the player context is a guest), `FakeLocalization` (an optional `LocalizationTable` and language; returns the table text, else the fallback), `FakeAudio`, `FakeTheme` (TMP default font). Versioning: semver tags `vX.Y.Z`; a breaking change raises `Major`, and Chang disables cards whose `SdkMajor` differs.
+Testing assembly: `FakeGameHost` (all services in memory; `SignInRequested` event, `RequestSignIn()` turns a guest into a signed-in player), `FakePlayerContext` (settable `IsGuest`), `MemoryGameSave`, `FakeQuestionService` (a runtime-built uGUI panel in the given area with "Right" / "Wrong" buttons and the preset described in text; also scriptable from tests: `AnswerNext(bool)`), `FakeEntitlements` (`Grant`, `Revoke`, configurable `CanPurchase` and price, `NeedsSignIn` / `PurchaseResult.NeedsSignIn` while the player context is a guest), `FakeLocalization` (an optional `LocalizationTable` and language; returns the table text, else the fallback), `FakeAudio`, `FakeTheme` (TMP default font). Versioning: semver tags `vX.Y.Z`; a breaking change raises `Major`; a project compiles exactly one SDK version, so a definition carries no version field.
 
