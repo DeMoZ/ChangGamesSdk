@@ -21,7 +21,7 @@ A game SHALL be started by the host calling `Launch` with the host and the scree
 - **THEN** the game receives `Launch`, `SetPaused(true)`, `SetPaused(false)` and then `End`, in this order
 
 ### Requirement: Game description
-A `MinigameDefinition` asset SHALL describe a game for the host: id, title and description keys with English fallbacks, icon, the game's localization table (a CSV text asset), the Addressables address of the entry prefab, the SDK major version it was built for, and whether it needs played words.
+A `MinigameDefinition` asset SHALL describe a game for the host: id, title and description keys with English fallbacks, icon, the game's localization table (a CSV text asset), the Addressables address of the entry prefab, and whether it needs played words.
 
 #### Scenario: Catalog entry
 - **WHEN** a host reads a game's definition

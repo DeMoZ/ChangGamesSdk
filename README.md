@@ -34,4 +34,4 @@ The Testing assembly compiles only in the Editor or when the scripting define `K
 
 ## Versioning
 
-Semver tags `vX.Y.Z`. `SdkInfo.Major` and `SdkInfo.Minor` expose the version; a breaking change raises `Major`, and the host disables games built for another major version.
+Semver tags `vX.Y.Z`; a breaking change raises the major version. Chang compiles exactly one SDK version. Each game package declares the SDK version it needs as a dependency in its `package.json`, so a mismatch fails package resolution or compilation. `SdkInfo.Major` and `SdkInfo.Minor` are for logs and docs only.
