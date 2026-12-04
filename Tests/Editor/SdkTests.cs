@@ -9,7 +9,7 @@ namespace KruChaang.Games.Tests
     public class MemoryGameSaveTests
     {
         [Test]
-        public void StoreThenLoad_ReturnsSameSlot()
+        public void StoreThenLoad_ReturnsCopyOfStoredSlot()
         {
             var save = new MemoryGameSave();
             var empty = save.Load();
@@ -26,6 +26,15 @@ namespace KruChaang.Games.Tests
             Assert.AreEqual(3, slot.Version);
             Assert.AreEqual(5000000000L, slot.MergeRank);
             Assert.AreEqual("{\"a\":1}", slot.Json);
+
+            slot.Version = 7;
+            slot.MergeRank = 2;
+            slot.Json = "mutated";
+
+            var again = save.Load();
+            Assert.AreEqual(3, again.Version);
+            Assert.AreEqual(5000000000L, again.MergeRank);
+            Assert.AreEqual("{\"a\":1}", again.Json);
         }
 
         [Test]
@@ -247,6 +256,9 @@ namespace KruChaang.Games.Tests
         {
             public readonly System.Collections.Generic.List<string> Calls = new System.Collections.Generic.List<string>();
 
+            public bool ExitInEnd;
+            public bool? GuestInEnd;
+
             private IGameHost _host;
 
             public void Launch(IGameHost host, RectTransform root)
@@ -258,11 +270,11 @@ namespace KruChaang.Games.Tests
             public void ExitFromGame() => _host.RequestExit();
 
             public void SetPaused(bool paused) => Calls.Add($"SetPaused({paused})");
-            public bool ExitInEnd;
 
             public void End()
             {
                 Calls.Add("End");
+                GuestInEnd = _host.Player.IsGuest;
                 if (ExitInEnd)
                 {
                     _host.RequestExit();
@@ -295,16 +307,39 @@ namespace KruChaang.Games.Tests
         {
             var host = new FakeGameHost();
             var game = new Game();
-            host.Launch(game, null);
-
+            var area = new GameObject("Area", typeof(RectTransform));
+            host.Launch(game, (RectTransform)area.transform);
+            var session = host.Questions.Open(new QuestionPreset(), (RectTransform)area.transform);
             var raised = 0;
             host.ExitRequested += () => raised++;
 
             game.ExitFromGame();
             game.ExitFromGame();
 
+            Assert.IsFalse(session.IsOpen);
+            Assert.AreEqual(1, host.FakeSave.FlushCount);
             CollectionAssert.AreEqual(new[] { "Launch", "End" }, game.Calls);
             Assert.AreEqual(1, raised);
+            Object.DestroyImmediate(area);
+        }
+
+        [Test]
+        public void RequestExit_FromSessionClosedHandler_EndsGameOnce()
+        {
+            var host = new FakeGameHost();
+            var game = new Game();
+            var area = new GameObject("Area", typeof(RectTransform));
+            host.Launch(game, (RectTransform)area.transform);
+            var session = host.Questions.Open(new QuestionPreset(), (RectTransform)area.transform);
+            session.Closed += host.RequestExit;
+            var raised = 0;
+            host.ExitRequested += () => raised++;
+
+            game.ExitFromGame();
+
+            CollectionAssert.AreEqual(new[] { "Launch", "End" }, game.Calls);
+            Assert.AreEqual(1, raised);
+            Object.DestroyImmediate(area);
         }
 
         [Test]
@@ -346,7 +381,7 @@ namespace KruChaang.Games.Tests
             Assert.AreEqual(1, raised);
             Assert.IsFalse(host.Player.IsGuest);
             Assert.IsFalse(host.Entitlements.GetProduct("full").NeedsSignIn);
-            CollectionAssert.Contains(game.Calls, "End");
+            Assert.AreEqual(true, game.GuestInEnd);
         }
 
         [Test]
@@ -356,11 +391,14 @@ namespace KruChaang.Games.Tests
             var game = new Game();
             host.Launch(game, null);
             var raised = 0;
+            var exits = 0;
             host.SignInRequested += () => raised++;
+            host.ExitRequested += () => exits++;
 
             host.RequestSignIn();
 
             Assert.AreEqual(0, raised);
+            Assert.AreEqual(0, exits);
             CollectionAssert.DoesNotContain(game.Calls, "End");
         }
 

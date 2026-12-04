@@ -87,7 +87,7 @@ The SDK SHALL include a separate testing assembly with a fake host whose service
 - **THEN** the session raises one correct answer event
 
 ### Requirement: Fake guest and sign-in
-The fake host SHALL have a player context that can be set to a guest or a signed-in player; its entitlements SHALL report that sign-in is needed while the player is a guest. For a guest its sign-in request SHALL turn the guest into a signed-in player, end the game through the exit path first and then raise a sign-in event observable by tests; for a signed-in player it SHALL do nothing.
+The fake host SHALL have a player context that can be set to a guest or a signed-in player; its entitlements SHALL report that sign-in is needed while the player is a guest. For a guest its sign-in request SHALL end the game through the exit path first, then turn the guest into a signed-in player and raise a sign-in event observable by tests; for a signed-in player it SHALL do nothing.
 
 #### Scenario: Fake sign-in
 - **WHEN** a test sets the fake player to a guest and the game requests sign-in

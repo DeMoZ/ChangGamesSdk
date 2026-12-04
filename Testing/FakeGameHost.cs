@@ -74,8 +74,8 @@ namespace KruChaang.Games.Testing
                 return;
             }
 
-            FakePlayer.IsGuest = false;
             RequestExit();
+            FakePlayer.IsGuest = false;
             SignInRequested?.Invoke();
         }
     }
