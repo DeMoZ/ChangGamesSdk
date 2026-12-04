@@ -1,1 +1,35 @@
 # ChangGamesSdk
+
+The contract between the Chang (KruChaang) host app and its minigames. A game implements `IMinigame` and talks to the host only through `IGameHost`; the host (Chang) implements the services behind it. The package has no dependency other than Unity's uGUI package (which includes TextMeshPro).
+
+## Consume it
+
+Add the package to the game project's `Packages/manifest.json` by git URL with a version tag:
+
+```json
+"com.kruchaang.games.sdk": "https://github.com/DeMoZ/ChangGamesSdk.git#v0.1.0"
+```
+
+For local development of the SDK itself use a path instead: `"com.kruchaang.games.sdk": "file:/path/to/ChangGamesSdk"`.
+
+Assemblies:
+
+- `KruChaang.Games.Sdk` (`Runtime/`): the contract, namespace `KruChaang.Games`.
+- `KruChaang.Games.Sdk.Testing` (`Testing/`): the fake host and in-memory fakes.
+- `KruChaang.Games.Sdk.Tests` (`Tests/Editor/`): EditMode tests; add the package name to `"testables"` in the project manifest to run them.
+
+## Run a game with the fake host
+
+In a development scene, create a `FakeGameHost`, instantiate the game's entry prefab and launch it:
+
+```csharp
+var host = new FakeGameHost();
+var game = Instantiate(entryPrefab, canvasRoot).GetComponent<IMinigame>();
+host.Launch(game, canvasRoot);
+```
+
+The fake host keeps everything in memory. Its question service draws a small panel with "Right", "Wrong" and "Close" buttons in the area the game passes; tests can answer with `AnswerNext(bool)`. Set `host.FakePlayer.IsGuest = true` to test the sign-in flow, and use `host.FakeEntitlements.Grant("product")` to unlock products.
+
+## Versioning
+
+Semver tags `vX.Y.Z`. `SdkInfo.Major` and `SdkInfo.Minor` expose the version; a breaking change raises `Major`, and the host disables games built for another major version.
