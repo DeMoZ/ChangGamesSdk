@@ -77,6 +77,7 @@ namespace KruChaang.Games
 
             Protocol = new ProtocolBridge(transport, options.ExtraHostOrigins, log);
             Protocol.Resolved += result => started.TrySetResult(result);
+            HostFragmentCapture.EnsureCaptured();
             var hash = options.Fragment ?? HostFragmentCapture.RawHash;
             Protocol.Start(HostFragment.Parse(hash, options.ExtraHostOrigins), Time.realtimeSinceStartupAsDouble);
         }

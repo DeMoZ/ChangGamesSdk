@@ -47,6 +47,18 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void Back_ThrowingHandler_NextMessageStillProcessed()
+        {
+            BeginHosted();
+            var paused = 0;
+            Bridge.BackRequested += () => throw new System.InvalidOperationException("handler failed");
+            Bridge.Paused += () => paused++;
+            Assert.Throws<System.InvalidOperationException>(() => Transport.Deliver(Message("back")));
+            Transport.Deliver(Message("pause"));
+            Assert.AreEqual(1, paused);
+        }
+
+        [Test]
         public void Back_NoHandler_SendsExitWithReasonBack()
         {
             BeginHosted();

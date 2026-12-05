@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -30,12 +31,12 @@ namespace KruChaang.Games
             var logs = await SendAsync<ProgressLogs>("GET", $"/v1/me/progress/{Uri.EscapeDataString(lang)}", null);
             if (logs.Words == null)
             {
-                logs.Words = new System.Collections.Generic.List<ProgressLog>();
+                logs.Words = new List<ProgressLog>();
             }
 
             if (logs.Sentences == null)
             {
-                logs.Sentences = new System.Collections.Generic.List<ProgressLog>();
+                logs.Sentences = new List<ProgressLog>();
             }
 
             return logs;
@@ -64,7 +65,14 @@ namespace KruChaang.Games
                 return new T();
             }
 
-            return JsonConvert.DeserializeObject<T>(response.Body) ?? new T();
+            try
+            {
+                return JsonConvert.DeserializeObject<T>(response.Body) ?? new T();
+            }
+            catch (JsonException)
+            {
+                throw new BackendException(response.Status, "bad-response", "The response is not valid JSON.");
+            }
         }
 
         private static BackendException CreateException(HttpResponse response)

@@ -2,6 +2,7 @@
 using System;
 using System.Runtime.InteropServices;
 using AOT;
+using UnityEngine;
 
 namespace KruChaang.Games
 {
@@ -22,7 +23,7 @@ namespace KruChaang.Games
         {
             instance = this;
             channel = (HostChannel)KcHost_Init(OnReceive);
-            Hostname = ReadString(KcHost_GetHostname());
+            Hostname = KcHost_GetHostname() ?? string.Empty;
         }
 
         public void Send(string json, string targetOrigin)
@@ -37,7 +38,7 @@ namespace KruChaang.Games
 
         public static string ReadFragment()
         {
-            return ReadString(KcHost_GetFragment());
+            return KcHost_GetFragment() ?? string.Empty;
         }
 
         public static void ClearFragment()
@@ -48,36 +49,38 @@ namespace KruChaang.Games
         [MonoPInvokeCallback(typeof(ReceiveCallback))]
         private static void OnReceive(IntPtr data, IntPtr origin, int fromParent)
         {
-            var current = instance;
-            if (current == null)
+            try
             {
-                return;
+                var current = instance;
+                if (current == null)
+                {
+                    return;
+                }
+
+                var originText = Marshal.PtrToStringUTF8(origin);
+                current.Received?.Invoke(new InboundMessage(
+                    Marshal.PtrToStringUTF8(data),
+                    string.IsNullOrEmpty(originText) ? null : originText,
+                    fromParent != 0,
+                    current.channel));
             }
-
-            var originText = Marshal.PtrToStringUTF8(origin);
-            current.Received?.Invoke(new InboundMessage(
-                Marshal.PtrToStringUTF8(data),
-                string.IsNullOrEmpty(originText) ? null : originText,
-                fromParent != 0,
-                current.channel));
-        }
-
-        private static string ReadString(IntPtr pointer)
-        {
-            return pointer == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(pointer);
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
         }
 
         [DllImport("__Internal")]
         private static extern int KcHost_Init(ReceiveCallback callback);
 
         [DllImport("__Internal")]
-        private static extern IntPtr KcHost_GetFragment();
+        private static extern string KcHost_GetFragment();
 
         [DllImport("__Internal")]
         private static extern void KcHost_ClearFragment();
 
         [DllImport("__Internal")]
-        private static extern IntPtr KcHost_GetHostname();
+        private static extern string KcHost_GetHostname();
 
         [DllImport("__Internal")]
         private static extern void KcHost_Send(string json, string targetOrigin);

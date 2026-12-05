@@ -7,12 +7,15 @@ namespace KruChaang.Games
 {
     public sealed class UnityWebRequestTransport : IHttpTransport
     {
+        private const int RequestTimeoutSeconds = 30;
+
         public Task<HttpResponse> SendAsync(HttpRequest request)
         {
             var source = new TaskCompletionSource<HttpResponse>();
             var web = new UnityWebRequest(request.Url, request.Method)
             {
-                downloadHandler = new DownloadHandlerBuffer()
+                downloadHandler = new DownloadHandlerBuffer(),
+                timeout = RequestTimeoutSeconds
             };
             if (request.Body != null)
             {

@@ -94,12 +94,15 @@ namespace KruChaang.Games
 
         private static bool IsAllowedReturn(string url, IEnumerable<string> extraOrigins)
         {
-            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            var schemeEnd = url.IndexOf("://", StringComparison.Ordinal);
+            if (schemeEnd < 0)
             {
                 return false;
             }
 
-            return HostOrigins.IsAllowed(uri.GetLeftPart(UriPartial.Authority), extraOrigins);
+            var originEnd = url.IndexOfAny(new[] { '/', '?', '#' }, schemeEnd + 3);
+            var origin = originEnd < 0 ? url : url.Substring(0, originEnd);
+            return HostOrigins.IsAllowed(origin, extraOrigins);
         }
     }
 }

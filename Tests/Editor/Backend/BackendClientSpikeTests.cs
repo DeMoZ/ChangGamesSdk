@@ -109,6 +109,16 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void GetMe_NonJsonBody_ThrowsBackendException()
+        {
+            var client = Create();
+            http.Enqueue(200, "<html>proxy page</html>");
+            var exception = Failure(client.GetMeAsync());
+            Assert.AreEqual(200, exception.Status);
+            Assert.AreEqual("bad-response", exception.Code);
+        }
+
+        [Test]
         public void ApiUrlTrailingSlash_NoDoubleSlash()
         {
             var client = Create("https://dev-api.kruchaang.win/");

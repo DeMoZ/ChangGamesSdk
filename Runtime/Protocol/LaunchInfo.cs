@@ -77,8 +77,7 @@ namespace KruChaang.Games
 
         public override string ToString()
         {
-            return $"LaunchInfo env={EnvironmentTable.ToWireName(Environment)} api={ApiUrl} content={ContentUrl} " +
-                   $"ui={UiLanguage} learn={LearnLanguage} platform={Platform} muted={Muted} guest={IsGuest}";
+            return $"LaunchInfo env={EnvironmentTable.ToWireName(Environment)} api={ApiUrl} content={ContentUrl} ui={UiLanguage} learn={LearnLanguage} platform={Platform} muted={Muted} guest={IsGuest}";
         }
 
         private static string ReadString(JObject payload, string name)

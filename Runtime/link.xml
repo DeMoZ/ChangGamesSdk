@@ -1,0 +1,8 @@
+<linker>
+  <assembly fullname="KruChaang.Games.Sdk">
+    <type fullname="KruChaang.Games.BackendPlayer" preserve="all"/>
+    <type fullname="KruChaang.Games.LogAnswer" preserve="all"/>
+    <type fullname="KruChaang.Games.ProgressLog" preserve="all"/>
+    <type fullname="KruChaang.Games.ProgressLogs" preserve="all"/>
+  </assembly>
+</linker>

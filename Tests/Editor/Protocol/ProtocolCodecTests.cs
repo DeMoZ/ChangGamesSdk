@@ -16,6 +16,21 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void Parse_HugeVersion_IsWrongVersion()
+        {
+            var envelope = ProtocolCodec.Parse("{\"v\":123456789012345678901234567890,\"type\":\"pause\"}");
+            Assert.IsNotNull(envelope);
+            Assert.AreNotEqual(1, envelope.Version);
+        }
+
+        [Test]
+        public void Parse_VersionWrapsTo1_IsWrongVersion()
+        {
+            var envelope = ProtocolCodec.Parse("{\"v\":4294967297,\"type\":\"pause\"}");
+            Assert.AreNotEqual(1, envelope.Version);
+        }
+
+        [Test]
         public void Parse_NotJson_ReturnsNull()
         {
             Assert.IsNull(ProtocolCodec.Parse("hello"));

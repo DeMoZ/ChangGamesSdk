@@ -90,6 +90,23 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void Parse_ReturnUpperCaseHost_FallsBackToChangGames()
+        {
+            var fragment = HostFragment.Parse(
+                "#host=chang&v=1&token=abc&env=dev&return=https%3A%2F%2FDEV.kruchaang.win%2F%23games", null);
+            Assert.IsNull(fragment.ReturnUrl);
+            Assert.AreEqual("https://dev.kruchaang.win/#games", fragment.ExitUrl);
+        }
+
+        [Test]
+        public void Parse_ReturnUserInfoTrick_FallsBackToChangGames()
+        {
+            var fragment = HostFragment.Parse(
+                "#host=chang&v=1&token=abc&env=dev&return=https%3A%2F%2Fdev.kruchaang.win%40evil.example%2F", null);
+            Assert.IsNull(fragment.ReturnUrl);
+        }
+
+        [Test]
         public void Parse_ReturnExtraOrigin_IsKept()
         {
             var fragment = HostFragment.Parse(

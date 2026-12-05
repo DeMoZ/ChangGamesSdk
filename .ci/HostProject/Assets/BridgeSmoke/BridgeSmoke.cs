@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using KruChaang.Games;
+using Newtonsoft.Json;
 using UnityEngine;
 
 public class BridgeSmoke : MonoBehaviour
@@ -16,6 +17,7 @@ public class BridgeSmoke : MonoBehaviour
     private int tokenLength;
     private string note = string.Empty;
     private string lastReport;
+    private string parsedPlayerId;
 
     private void Start()
     {
@@ -25,6 +27,8 @@ public class BridgeSmoke : MonoBehaviour
             options.ExtraHostOrigins.Add("http://localhost:8001");
         }
 
+        var parsed = JsonConvert.DeserializeObject<BackendPlayer>("{\"playerId\":\"smoke-player-7\",\"env\":\"dev\",\"signInProvider\":\"guest\"}");
+        parsedPlayerId = parsed == null ? "parse failed" : parsed.PlayerId;
         bridge = HostBridge.Create(options);
         bridge.Paused += OnPaused;
         bridge.Resumed += OnResumed;
@@ -88,7 +92,7 @@ public class BridgeSmoke : MonoBehaviour
         var state = StateText();
         var launch = bridge.Launch;
         var length = launch != null && tokenLength == 0 ? launch.Token.Length : tokenLength;
-        var report = $"{state} | paused={paused} | platform={(launch == null ? "-" : launch.Platform)} | token={length} | {note}";
+        var report = $"{state} | paused={paused} | platform={(launch == null ? "-" : launch.Platform)} | token={length} | player={parsedPlayerId} | {note}";
         if (report != lastReport)
         {
             lastReport = report;
@@ -101,6 +105,7 @@ public class BridgeSmoke : MonoBehaviour
         GUILayout.Label($"Platform: {(launch == null ? "-" : launch.Platform)}");
         GUILayout.Label($"Paused: {paused}");
         GUILayout.Label($"Token length: {length}");
+        GUILayout.Label($"Parsed player id: {parsedPlayerId}");
         GUILayout.Label(note);
         if (GUILayout.Button("Refresh token"))
         {

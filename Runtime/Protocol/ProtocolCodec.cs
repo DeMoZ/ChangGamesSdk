@@ -24,7 +24,7 @@ namespace KruChaang.Games
             var envelope = new Envelope { Type = (string)typeValue };
             if (root["v"] is JValue versionValue && versionValue.Type == JTokenType.Integer)
             {
-                envelope.Version = (int)(long)versionValue;
+                envelope.Version = versionValue.Value is long number && number == Version ? Version : -1;
             }
 
             if (root["id"] is JValue idValue && idValue.Type == JTokenType.String)
