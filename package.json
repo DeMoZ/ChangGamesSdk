@@ -1,11 +1,13 @@
 {
   "name": "com.kruchaang.games.sdk",
-  "version": "0.1.0",
+  "version": "1.0.0-spike",
   "displayName": "KruChaang Games SDK",
-  "description": "The contract between the Chang host app and its minigames, with a fake host for standalone development.",
+  "description": "Client library for Unity WebGL games opened by the Chang app or running standalone: host bridge (protocol 1) and backend client.",
   "unity": "6000.3",
   "documentationUrl": "https://github.com/DeMoZ/ChangGamesSdk",
   "dependencies": {
-    "com.unity.ugui": "2.0.0"
+    "com.unity.ugui": "2.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.modules.unitywebrequest": "1.0.0"
   }
 }
