@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge test parent</title>
+<style>
+  body { font-family: sans-serif; margin: 8px; }
+  iframe { width: 960px; height: 620px; border: 1px solid #888; max-width: 100%; }
+  #log { font-family: monospace; font-size: 12px; white-space: pre-wrap; border: 1px solid #ccc; padding: 6px; height: 160px; overflow: auto; }
+  #token { font-family: monospace; font-size: 11px; word-break: break-all; }
+  button { margin-right: 6px; }
+</style>
+</head>
+<body>
+<div>
+  <button id="pause">Pause</button>
+  <button id="resume">Resume</button>
+  <button id="back">Back</button>
+</div>
+<iframe id="game" src="http://localhost:8000/#host=chang&v=1" referrerpolicy="no-referrer"></iframe>
+<div>Fake JWT: <span id="token"></span></div>
+<div id="log"></div>
+<script>
+  var GAME_ORIGIN = "http://localhost:8000";
+  var frame = document.getElementById("game");
+  var logBox = document.getElementById("log");
+  var received = [];
+  window.bridgeReceived = received;
+
+  function b64url(object) {
+    return btoa(JSON.stringify(object)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  }
+
+  function fakeJwt(subject) {
+    var exp = Math.floor(Date.now() / 1000) + 3600;
+    return b64url({ alg: "none", typ: "JWT" }) + "." + b64url({ sub: subject, exp: exp }) + ".fake";
+  }
+
+  var launchToken = fakeJwt("fake-player");
+  document.getElementById("token").textContent = launchToken;
+  console.log("FAKE_JWT " + launchToken);
+
+  function log(line) {
+    logBox.textContent += line + "\n";
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function post(type, id, payload) {
+    var envelope = { v: 1, type: type, payload: payload || {} };
+    if (id) { envelope.id = id; }
+    frame.contentWindow.postMessage(envelope, GAME_ORIGIN);
+    log("sent " + type + (id ? " id=" + id : ""));
+  }
+
+  window.addEventListener("message", function (event) {
+    if (event.origin !== GAME_ORIGIN) { return; }
+    var kind = typeof event.data === "string" ? "string" : "object";
+    var message = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    received.push({ type: message.type, kind: kind, id: message.id || null, payload: message.payload });
+    log("received " + message.type + " as " + kind + (message.id ? " id=" + message.id : "") +
+        (message.type === "exit" ? " payload=" + JSON.stringify(message.payload) : ""));
+    if (message.type === "ready") {
+      post("launch", null, {
+        token: launchToken,
+        env: "dev",
+        apiUrl: "https://dev-api.kruchaang.win",
+        contentUrl: "https://content.kruchaang.win/dev/",
+        uiLang: "English",
+        learnLang: "Thai",
+        platform: "web",
+        safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
+        muted: false,
+        isGuest: false
+      });
+    } else if (message.type === "auth.refresh") {
+      post("auth.token", message.id, { token: fakeJwt("fake-player-refreshed") });
+    }
+  });
+
+  document.getElementById("pause").onclick = function () { post("pause"); };
+  document.getElementById("resume").onclick = function () { post("resume"); };
+  document.getElementById("back").onclick = function () { post("back"); };
+</script>
+</body>
+</html>
