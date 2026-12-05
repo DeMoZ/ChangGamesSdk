@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace KruChaang.Games
 {
-    public static class HostFragmentCapture
+    internal static class HostFragmentCapture
     {
         private static bool captured;
 

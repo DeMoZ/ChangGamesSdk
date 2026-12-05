@@ -7,32 +7,32 @@ namespace KruChaang.Games
     [Preserve]
     public sealed class BackendPlayer
     {
-        [JsonProperty("playerId")] public string PlayerId { get; set; }
-        [JsonProperty("env")] public string Env { get; set; }
-        [JsonProperty("signInProvider")] public string SignInProvider { get; set; }
+        [Preserve] [JsonProperty("playerId")] public string PlayerId { get; set; }
+        [Preserve] [JsonProperty("env")] public string Env { get; set; }
+        [Preserve] [JsonProperty("signInProvider")] public string SignInProvider { get; set; }
     }
 
     [Preserve]
     public sealed class LogAnswer
     {
-        [JsonProperty("utcTime")] public string UtcTime { get; set; }
-        [JsonProperty("isCorrect")] public bool IsCorrect { get; set; }
+        [Preserve] [JsonProperty("utcTime")] public string UtcTime { get; set; }
+        [Preserve] [JsonProperty("isCorrect")] public bool IsCorrect { get; set; }
     }
 
     [Preserve]
     public sealed class ProgressLog
     {
-        [JsonProperty("key")] public string Key { get; set; }
-        [JsonProperty("mark")] public int Mark { get; set; }
-        [JsonProperty("successSequence")] public int SuccessSequence { get; set; }
-        [JsonProperty("utcTime")] public string UtcTime { get; set; }
-        [JsonProperty("answers")] public List<LogAnswer> Answers { get; set; } = new List<LogAnswer>();
+        [Preserve] [JsonProperty("key")] public string Key { get; set; }
+        [Preserve] [JsonProperty("mark")] public int Mark { get; set; }
+        [Preserve] [JsonProperty("successSequence")] public int SuccessSequence { get; set; }
+        [Preserve] [JsonProperty("utcTime")] public string UtcTime { get; set; }
+        [Preserve] [JsonProperty("answers")] public List<LogAnswer> Answers { get; set; } = new List<LogAnswer>();
     }
 
     [Preserve]
     public sealed class ProgressLogs
     {
-        [JsonProperty("words")] public List<ProgressLog> Words { get; set; } = new List<ProgressLog>();
-        [JsonProperty("sentences")] public List<ProgressLog> Sentences { get; set; } = new List<ProgressLog>();
+        [Preserve] [JsonProperty("words")] public List<ProgressLog> Words { get; set; } = new List<ProgressLog>();
+        [Preserve] [JsonProperty("sentences")] public List<ProgressLog> Sentences { get; set; } = new List<ProgressLog>();
     }
 }

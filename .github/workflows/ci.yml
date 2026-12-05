@@ -50,6 +50,10 @@ jobs:
             echo "The results file is missing"
             exit 1
           fi
+          if ! grep -q '<test-run ' artifacts/editmode-results.xml; then
+            echo "The results file has no test-run element"
+            exit 1
+          fi
           if grep '<test-run ' artifacts/editmode-results.xml | grep -q 'total="0"'; then
             echo "The results contain no tests"
             exit 1

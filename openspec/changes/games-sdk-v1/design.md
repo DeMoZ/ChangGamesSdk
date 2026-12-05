@@ -62,7 +62,7 @@ One runtime assembly: the pure parts are separate by folder and by having no `Un
 
 ### S2. JSON: Newtonsoft (`com.unity.nuget.newtonsoft-json`)
 
-`JsonUtility` cannot read dictionaries (`translations {lang: text}` in `base.json`), cannot keep a raw JSON value (protocol `payload`, game save `data`) and cannot tell a missing field from a default. Newtonsoft is Unity's own package, already used by Chang and pulled in by Unity Authentication. Model classes get `[UnityEngine.Scripting.Preserve]` so IL2CPP stripping keeps the constructors and setters that only reflection uses; the WebGL build job (§14) proves it.
+`JsonUtility` cannot read dictionaries (`translations {lang: text}` in `base.json`), cannot keep a raw JSON value (protocol `payload`, game save `data`) and cannot tell a missing field from a default. Newtonsoft is Unity's own package, already used by Chang and pulled in by Unity Authentication. Model classes and each of their properties get `[UnityEngine.Scripting.Preserve]` so IL2CPP stripping keeps the constructors and setters that only reflection uses (a class-level attribute keeps only the type and its default constructor; a `link.xml` inside a package is not read by Unity, so none is used); the smoke build runs with managed stripping level High and parses a fixed `BackendPlayer` JSON, and the WebGL build job (§14) repeats it.
 
 ### S3. Protocol layering: pure bridge, thin transport
 
@@ -151,7 +151,7 @@ One runtime assembly: the pure parts are separate by folder and by having no `Un
 
 - [Chang's host side changes its wire form] → the SDK accepts objects and JSON strings on both channels, so only the sending side would need a change in the `.jslib`.
 - [`ready` posted to four target origins looks odd in the console] → browsers drop non-matching targets silently; the alternative (`*`) would leak nothing but is banned by the protocol spec's origin rule.
-- [IL2CPP stripping removes model members used only by Newtonsoft] → `[Preserve]` on models and the WebGL build job; Myth Army's spike build catches it earlier.
+- [IL2CPP stripping removes model members used only by Newtonsoft] → `[Preserve]` on model types and their properties (no `link.xml`: Unity does not read it in packages), the smoke build at High stripping and the WebGL build job; Myth Army's spike build catches it earlier.
 - [Unity ID with two-factor sign-in blocks game-ci activation] → the owner checks after adding the secrets; fallback is the game-ci documented activation for that case, decided then.
 - [The token sits in the address bar while the Unity loader downloads, before `BeforeSceneLoad`] → spec allows it ("after the first frame"); a game's WebGL template may strip earlier.
 - [Cloudflare Access on dev game sites (Chang design R2)] → in Chang's Android WebView the main frame may go to `https://kruchaang.cloudflareaccess.com` for the Access login; `changHost` exists only on the game origin, so the SDK sees it only once the game page loads. The Access redirect back to the game cannot carry the URL fragment (it never reaches the server), so a first open that needs the Access login may start without `#host=chang&v=1` and report standalone; checked in Chang's Android check of the dev site, and the fix, if needed, is on the Chang side (open the game again after the login).

@@ -104,6 +104,7 @@ namespace KruChaang.Games.Tests
             var fragment = HostFragment.Parse(
                 "#host=chang&v=1&token=abc&env=dev&return=https%3A%2F%2Fdev.kruchaang.win%40evil.example%2F", null);
             Assert.IsNull(fragment.ReturnUrl);
+            Assert.AreEqual("https://dev.kruchaang.win/#games", fragment.ExitUrl);
         }
 
         [Test]
