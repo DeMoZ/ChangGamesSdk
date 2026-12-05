@@ -43,9 +43,9 @@ No `UnityEngine` calls in `Runtime/Environment/` and `Runtime/Protocol/`. Test h
 
 ## 4. Spike: minimal backend client
 
-- [ ] 4.1 Add `Runtime/Backend/IHttpTransport.cs`, `HttpRequest.cs`, `HttpResponse.cs`, `UnityWebRequestTransport.cs` (S9; status 0 on a network error), `BackendException.cs` (`Status`, `Code`, `Message`, `IsUnauthorized`), and `Tests/Editor/Support/ScriptedHttpTransport.cs` (queued responses, recorded requests, completes synchronously). Verify: the run-tests command compiles.
+- [x] 4.1 Add `Runtime/Backend/IHttpTransport.cs`, `HttpRequest.cs`, `HttpResponse.cs`, `UnityWebRequestTransport.cs` (S9; status 0 on a network error), `BackendException.cs` (`Status`, `Code`, `Message`, `IsUnauthorized`), and `Tests/Editor/Support/ScriptedHttpTransport.cs` (queued responses, recorded requests, completes synchronously). Verify: the run-tests command compiles.
 - [ ] 4.2 Check the platform's API names: `gh api repos/DeMoZ/KruChaangPlatform/contents/docs/API.md` and `gh api "repos/DeMoZ/KruChaangPlatform/contents/contracts?ref=contracts-v1.0.0"`; use the names found there, else the S9 names; note in CHANGELOG which source was used. Add `Runtime/Backend/BackendClient.cs` (`apiUrl`, `IHttpTransport`, `IAccessTokenSource`, log callback) with `GetMeAsync()` → `BackendPlayer` and `GetProgressAsync(lang)` → `ProgressLogs` (`ProgressLog`, `LogAnswer`), models with `[Preserve]`. Tests `Tests/Editor/Backend/BackendClientSpikeTests.cs`: `GetMe_SendsGetWithBearer`, `GetMe_ParsesPlayer`, `GetProgress_PathEscapesLanguage` (`Thai`, `a b` → `a%20b`), `GetProgress_ParsesWordsAndSentences`, `GetProgress_EmptyLists_NotNull`, `Non2xx_ThrowsWithStatusCodeAndMessage`, `Non2xxWithoutJson_ThrowsWithStatus`, `ApiUrlTrailingSlash_NoDoubleSlash`, `Log_HasMethodPathStatusOnly`. Verify: these tests pass.
-- [ ] 4.3 README "Backend client (spike)": `HostTokenSource` + `BackendClient` reading `/v1/me` and Thai progress after `Started`. Verify: the names exist (grep); run-tests and `bash "Tools~/check-metas.sh"` pass.
+- [x] 4.3 README "Backend client (spike)": `HostTokenSource` + `BackendClient` reading `/v1/me` and Thai progress after `Started`. Verify: the names exist (grep); run-tests and `bash "Tools~/check-metas.sh"` pass.
 
 ## 5. Spike: CI
 

@@ -78,6 +78,23 @@ Open in desktop Chrome:
 - `http://localhost:8000/index-changhost.html#host=chang&v=1`: Hosted through the injected `changHost` object.
 - `http://localhost:8000/#host=chang&v=1&token=<fake JWT from parent.html>&env=dev&return=http%3A%2F%2Flocalhost%3A8001%2Fparent.html`: Hosted via navigate, no fragment in the address bar, Exit goes to `parent.html`.
 
+## Backend client (spike)
+
+After `HostBridge.Started`, read the player and the learning progress with the host's token:
+
+```csharp
+var start = await bridge.Started;
+var tokens = new HostTokenSource(bridge.Protocol);
+var client = new BackendClient(start.Launch.ApiUrl, new UnityWebRequestTransport(), tokens);
+var player = await client.GetMeAsync();
+var progress = await client.GetProgressAsync("Thai");
+```
+
+- `HostTokenSource` returns the launch token and, with `GetTokenAsync(true)`, asks the host for a new one (`auth.refresh`).
+- `GetMeAsync()` returns a `BackendPlayer` (`PlayerId`, `Env`, `SignInProvider`); `GetProgressAsync(lang)` returns `ProgressLogs` with `Words` and `Sentences` (`ProgressLog`, `LogAnswer`); the lists are never null.
+- A status outside 200-299 throws `BackendException` (`Status`, `Code`, `Message`, `IsUnauthorized`). The log callback gets only the method, the path and the status.
+- `IHttpTransport` is the seam for tests; `UnityWebRequestTransport` is the real one and works in WebGL.
+
 ## Versioning
 
 Semver tags `vX.Y.Z`; a breaking change raises the major version. Chang compiles exactly one SDK version. Each game package declares the SDK version it needs as a dependency in its `package.json`, so a mismatch fails package resolution or compilation. `SdkInfo.Major` and `SdkInfo.Minor` are for logs and docs only.
