@@ -59,13 +59,13 @@ No `UnityEngine` calls in `Runtime/Environment/` and `Runtime/Protocol/`. Test h
   If the Unity ID uses two-factor sign-in, Roman says so before step 4; the executor then stops and reports (design.md Risks).
   Verify: `gh secret list -R DeMoZ/ChangGamesSdk` lists `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` (names only).
   Note: `UNITY_EMAIL` and `UNITY_PASSWORD` secrets configured; `UNITY_LICENSE` omitted for Unity 6000.3 Personal activation.
-- [ ] 5.3 Re-run the latest workflow run (`gh run rerun <run-id> -R DeMoZ/ChangGamesSdk`). Verify: `gh run view <run-id> -R DeMoZ/ChangGamesSdk --json conclusion` is `success`, and the "EditMode test results" check lists `ProtocolBridgeLaunchTests`, `ProtocolCodecTests` and `HostFragmentTests` as passed.
+- [x] 5.3 Re-run the latest workflow run (`gh run rerun <run-id> -R DeMoZ/ChangGamesSdk`). Verify: `gh run view <run-id> -R DeMoZ/ChangGamesSdk --json conclusion` is `success`, and the "EditMode test results" check lists `ProtocolBridgeLaunchTests`, `ProtocolCodecTests` and `HostFragmentTests` as passed.
 - [x] 5.4 README "Tests and CI": the local run-tests command, the host project, the secret names (no values), the Unity version pin. Verify: the command in the README is the one in this file.
 
 ## 6. Spike release `v1.0.0-spike`
 
 - [x] 6.1 CHANGELOG `## 1.0.0-spike`: host bridge (protocol 1, both transports, navigate mode), `HostTokenSource`, minimal `BackendClient`, CI; the v0 types are still present and are removed in `1.0.0`. README "Consume it": `"com.kruchaang.games.sdk": "https://github.com/DeMoZ/ChangGamesSdk.git#v1.0.0-spike"`. Verify: `grep -n "1.0.0-spike" CHANGELOG.md README.md package.json` shows all three.
-- [ ] 6.2 Commit, push, wait for CI. Verify: `gh run list -R DeMoZ/ChangGamesSdk --commit <head sha>` shows `success` for the workflow, `bash "Tools~/check-metas.sh"` exits 0, and `git status --porcelain` is empty after the run-tests command.
+- [x] 6.2 Commit, push, wait for CI. Verify: `gh run list -R DeMoZ/ChangGamesSdk --commit <head sha>` shows `success` for the workflow, `bash "Tools~/check-metas.sh"` exits 0, and `git status --porcelain` is empty after the run-tests command.
 - [ ] 6.3 Tag the green head: `git tag v1.0.0-spike`, then `git push origin v1.0.0-spike`. Verify: `git ls-remote --tags origin v1.0.0-spike` prints the head sha; the tag's own workflow run is `success`; a scratch Unity project in the scratchpad with `"com.kruchaang.games.sdk": "https://github.com/DeMoZ/ChangGamesSdk.git#v1.0.0-spike"` resolves version `1.0.0-spike` (its `packages-lock.json`) and compiles a script that calls `HostBridge.Create`.
 - [x] 6.4 Open a draft PR into `main` (`gh pr create --draft --base main`, title "Games SDK v1", body: the change summary and the 3.7 browser check results; no tool attribution lines). Verify: `gh pr view --json isDraft,baseRefName` shows `true`, `main`.
 
