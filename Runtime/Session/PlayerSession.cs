@@ -93,6 +93,11 @@ namespace KruChaang.Games
 
             if (forceRefresh && standaloneAuth.SessionTokenExists)
             {
+                if (standaloneAuth.IsSignedIn)
+                {
+                    standaloneAuth.SignOut(false);
+                }
+
                 await standaloneAuth.SignInAnonymouslyAsync();
             }
 
@@ -109,6 +114,11 @@ namespace KruChaang.Games
                 IsGuest = false;
                 SetState(SessionState.NeedsSignIn);
                 return;
+            }
+
+            if (standaloneInitialized)
+            {
+                standaloneAuth.SignOut(true);
             }
 
             IsGuest = false;

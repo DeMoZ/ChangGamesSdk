@@ -287,8 +287,44 @@ namespace KruChaang.Games.Tests
 
             Assert.AreEqual("p1", player.PlayerId);
             Assert.AreEqual(2, auth.SignInAnonymouslyCalls);
+            Assert.AreEqual(1, auth.SignOutCalls);
+            Assert.IsFalse(auth.LastSignOutClearedCredentials);
             Assert.AreEqual("Bearer first-tok", http.Requests[0].Headers["Authorization"]);
             Assert.AreEqual("Bearer second-tok", http.Requests[1].Headers["Authorization"]);
+        }
+
+        [Test]
+        public void Standalone_401Twice_ClearsSessionAndAllowsSignInAgain()
+        {
+            var (bridge, start) = CreateStandalone("dev-mytharmy.kruchaang.win");
+            var auth = new FakeStandaloneAuth { SessionTokenExists = true, NextAccessToken = "first-tok" };
+            var google = new FakeGoogleIdTokenSource();
+            var http = new ScriptedHttpTransport();
+            http.Enqueue(401, "{\"code\":\"unauthorized\",\"message\":\"Expired\"}");
+            http.Enqueue(401, "{\"code\":\"unauthorized\",\"message\":\"Revoked\"}");
+
+            var session = PlayerSession.CreateAsync(bridge, start, new PlayerSessionOptions
+            {
+                GoogleWebClientId = "web-client-id",
+                HttpTransport = http,
+                StandaloneAuth = auth,
+                GoogleIdTokenSource = google,
+                Delay = new ImmediateDelay()
+            }).Result;
+
+            auth.NextAccessToken = "second-tok";
+            var failed = session.Backend.GetMeAsync();
+
+            Assert.IsTrue(failed.IsFaulted);
+            Assert.AreEqual(SessionState.NeedsSignIn, session.State);
+            Assert.IsFalse(auth.IsSignedIn);
+            Assert.IsFalse(auth.SessionTokenExists);
+            Assert.IsTrue(auth.LastSignOutClearedCredentials);
+
+            session.SignInWithGoogleAsync().Wait();
+            Assert.AreEqual(SessionState.SignedIn, session.State);
+            Assert.IsTrue(auth.IsSignedIn);
+            Assert.IsFalse(session.IsGuest);
         }
 
         [Test]

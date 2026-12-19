@@ -59,7 +59,9 @@ namespace KruChaang.Games.Testing
             GameEnvironment env = GameEnvironment.Dev,
             bool isGuest = false,
             string uiLang = "en",
-            string learnLang = "th")
+            string learnLang = "th",
+            SafeArea safeArea = default,
+            bool muted = false)
         {
             var payload = new JObject
             {
@@ -70,6 +72,14 @@ namespace KruChaang.Games.Testing
                 ["uiLang"] = uiLang,
                 ["learnLang"] = learnLang,
                 ["platform"] = "webgl",
+                ["safeArea"] = new JObject
+                {
+                    ["top"] = safeArea.Top,
+                    ["right"] = safeArea.Right,
+                    ["bottom"] = safeArea.Bottom,
+                    ["left"] = safeArea.Left
+                },
+                ["muted"] = muted,
                 ["isGuest"] = isGuest
             };
             LaunchInfo.TryParse(payload, out var info);
@@ -127,7 +137,7 @@ namespace KruChaang.Games.Testing
                         backend.Grant(productId);
                     }
 
-                    QueueEnvelope(MessageTypes.PurchaseResult, envelope.Id, new JObject { ["result"] = ToWireResult(result) });
+                    QueueEnvelope(MessageTypes.PurchaseResult, envelope.Id, new JObject { ["result"] = PurchaseResultWire.ToWire(result) });
                     break;
                 case MessageTypes.Exit:
                     var reason = (envelope.Payload["reason"] as JValue)?.Value as string ?? string.Empty;
@@ -209,6 +219,13 @@ namespace KruChaang.Games.Testing
                 ["apiUrl"] = info.ApiUrl,
                 ["contentUrl"] = info.ContentUrl,
                 ["platform"] = info.Platform ?? "webgl",
+                ["safeArea"] = new JObject
+                {
+                    ["top"] = info.SafeArea.Top,
+                    ["right"] = info.SafeArea.Right,
+                    ["bottom"] = info.SafeArea.Bottom,
+                    ["left"] = info.SafeArea.Left
+                },
                 ["muted"] = info.Muted,
                 ["isGuest"] = info.IsGuest
             };
@@ -223,23 +240,6 @@ namespace KruChaang.Games.Testing
             }
 
             return payload;
-        }
-
-        private static string ToWireResult(PurchaseResult result)
-        {
-            switch (result)
-            {
-                case PurchaseResult.Success:
-                    return "success";
-                case PurchaseResult.Cancelled:
-                    return "cancelled";
-                case PurchaseResult.NotAvailable:
-                    return "not-available";
-                case PurchaseResult.SignInNeeded:
-                    return "signin-needed";
-                default:
-                    return "failed";
-            }
         }
 
         private static string Base64Url(string text)

@@ -19,31 +19,25 @@ namespace KruChaang.Games
             bool hintUsed,
             bool isCorrect)
         {
-            if (questionKind == LearningQuestionKind.Demonstration)
-            {
-                return new MarkUpdateResult
-                {
-                    Mark = Math.Min(MaxMark, mark + 1),
-                    SuccessSequence = Math.Min(MaxSuccessSequence, successSequence + 1)
-                };
-            }
-
+            var needIncrement = questionKind == LearningQuestionKind.Demonstration
+                || (questionKind != LearningQuestionKind.MatchWords && !hintUsed);
+            int nextMark;
+            int nextSequence;
             if (isCorrect)
             {
-                var nextSequence = Math.Min(MaxSuccessSequence, successSequence + 1);
-                var needIncrement = questionKind != LearningQuestionKind.MatchWords && !hintUsed;
-                var nextMark = needIncrement ? Math.Min(MaxMark, mark + 1) : mark;
-                return new MarkUpdateResult
-                {
-                    Mark = nextMark,
-                    SuccessSequence = nextSequence
-                };
+                nextMark = needIncrement ? mark + 1 : mark;
+                nextSequence = successSequence + 1;
+            }
+            else
+            {
+                nextMark = mark - WrongMarkPenalty;
+                nextSequence = 0;
             }
 
             return new MarkUpdateResult
             {
-                Mark = Math.Max(MinMark, mark - WrongMarkPenalty),
-                SuccessSequence = 0
+                Mark = Clamp(nextMark, MinMark, MaxMark),
+                SuccessSequence = Clamp(nextSequence, 0, MaxSuccessSequence)
             };
         }
 
@@ -101,7 +95,7 @@ namespace KruChaang.Games
 
             for (var i = 0; i < count; i++)
             {
-                if (!string.Equals(expected[i].LearnWord, placed[i].LearnWord, StringComparison.Ordinal))
+                if (!string.Equals(expected[i].LearnWord ?? string.Empty, placed[i].LearnWord ?? string.Empty, StringComparison.Ordinal))
                 {
                     wrongKeys.Add(expected[i].Key);
                     wrongKeys.Add(placed[i].Key);
@@ -110,9 +104,38 @@ namespace KruChaang.Games
 
             return new SentenceCheckResult
             {
-                IsCorrect = expectedCount == placedCount && wrongKeys.Count == 0,
+                IsCorrect = string.Equals(ConcatLearnWords(expected), ConcatLearnWords(placed), StringComparison.Ordinal),
                 WrongWordKeys = wrongKeys
             };
+        }
+
+        private static string ConcatLearnWords(IReadOnlyList<SentenceCheckWord> words)
+        {
+            if (words == null || words.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            var sb = new System.Text.StringBuilder();
+            for (var i = 0; i < words.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(words[i].LearnWord))
+                {
+                    sb.Append(words[i].LearnWord);
+                }
+            }
+
+            return sb.ToString();
+        }
+
+        private static int Clamp(int value, int min, int max)
+        {
+            if (value < min)
+            {
+                return min;
+            }
+
+            return value > max ? max : value;
         }
 
         public static string NormalizeUtcTime(string utcTime)

@@ -26,6 +26,26 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void Ready_RoundTripsSafeAreaAndMuted()
+        {
+            var safeArea = new SafeArea { Top = 12f, Right = 4f, Bottom = 20f, Left = 8f };
+            var host = new FakeHost
+            {
+                Launch = FakeHost.BuildLaunchInfo("tok", GameEnvironment.Dev, false, "en", "th", safeArea, muted: true)
+            };
+            var bridge = new ProtocolBridge(host);
+            bridge.Start(HostFragment.Parse("#host=chang&v=1", null), 0.0);
+            host.Flush();
+
+            Assert.IsTrue(bridge.IsHosted);
+            Assert.AreEqual(12f, bridge.Launch.SafeArea.Top);
+            Assert.AreEqual(4f, bridge.Launch.SafeArea.Right);
+            Assert.AreEqual(20f, bridge.Launch.SafeArea.Bottom);
+            Assert.AreEqual(8f, bridge.Launch.SafeArea.Left);
+            Assert.IsTrue(bridge.Launch.Muted);
+        }
+
+        [Test]
         public void NoFlush_NothingDelivered()
         {
             var (_, bridge) = CreateStartedBridge();

@@ -1,3 +1,8 @@
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("KruChaang.Games.Sdk.Tests")]
+[assembly: InternalsVisibleTo("KruChaang.Games.Sdk.Testing")]
+
 namespace KruChaang.Games
 {
     public static class SdkInfo

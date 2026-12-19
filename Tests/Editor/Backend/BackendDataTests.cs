@@ -98,6 +98,19 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void GetSave_PreservesIso8601TimestampsVerbatim()
+        {
+            var rawData = "{\"savedAt\":\"2026-01-02T03:04:05.000Z\",\"localAt\":\"2026-01-02T05:04:05.000+02:00\"}";
+            http.Enqueue(200, $"{{\"revision\":5,\"data\":{rawData}}}");
+
+            var task = client.GetSaveAsync("mytharmy");
+
+            Assert.IsTrue(task.IsCompletedSuccessfully);
+            Assert.AreEqual(5, task.Result.Revision);
+            Assert.AreEqual(rawData, task.Result.DataJson);
+        }
+
+        [Test]
         public void PutSave_SendsBaseRevisionAndRawData()
         {
             var rawData = "{\"wave\": 3,  \"units\": [\"a\"]}";

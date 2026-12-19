@@ -15,7 +15,7 @@ var KcGoogleSignInLib = {
   },
 
   KcGoogle_Start__deps: ['$KcGoogleSignIn'],
-  KcGoogle_Start: function (clientIdPtr, callback) {
+  KcGoogle_Start: function (requestId, clientIdPtr, callback) {
     var STATUS_SUCCESS = 0, STATUS_CANCELED = 1, STATUS_ERROR = 2;
     var lib = KcGoogleSignIn;
     var clientId = UTF8ToString(clientIdPtr);
@@ -53,7 +53,7 @@ var KcGoogleSignInLib = {
 
       cleanup();
       var buffer = stringToNewUTF8(value || '');
-      {{{ makeDynCall('vii', 'callback') }}}(status, buffer);
+      {{{ makeDynCall('viii', 'callback') }}}(requestId, status, buffer);
       _free(buffer);
     };
 

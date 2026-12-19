@@ -96,6 +96,21 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void Save_PreservesIso8601TimestampsVerbatim()
+        {
+            var backend = new FakeBackend("valid-token");
+            var client = CreateClient(backend);
+            var rawData = "{\"savedAt\":\"2026-01-02T03:04:05.000Z\",\"localAt\":\"2026-01-02T05:04:05.000+02:00\"}";
+
+            var put = client.PutSaveAsync("mytharmy", 0, rawData).Result;
+            Assert.AreEqual(SaveStatus.Saved, put.Status);
+
+            var loaded = client.GetSaveAsync("mytharmy").Result;
+            Assert.AreEqual(1, loaded.Revision);
+            Assert.AreEqual(rawData, loaded.DataJson);
+        }
+
+        [Test]
         public void Save_StaleRevision_Returns409WithCurrent()
         {
             var backend = new FakeBackend("valid-token");

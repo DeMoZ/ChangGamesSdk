@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 
 namespace KruChaang.Games.Testing
@@ -33,6 +34,11 @@ namespace KruChaang.Games.Testing
 
         public Task SignInAnonymouslyAsync()
         {
+            if (IsSignedIn)
+            {
+                throw new InvalidOperationException("Already signed in.");
+            }
+
             SignInAnonymouslyCalls++;
             if (SessionTokenExists)
             {
@@ -56,6 +62,11 @@ namespace KruChaang.Games.Testing
 
         public Task SignInWithGoogleAsync(string idToken)
         {
+            if (IsSignedIn)
+            {
+                throw new InvalidOperationException("Already signed in.");
+            }
+
             SignInWithGoogleCalls++;
             PlayerId = GooglePlayerId;
             IsGuest = false;

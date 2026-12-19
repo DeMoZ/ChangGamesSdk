@@ -9,6 +9,7 @@ namespace KruChaang.Games
     public sealed class ContentClient
     {
         public const int SupportedSchema = 1;
+        private static readonly JsonSerializerSettings NoDateParseSettings = new JsonSerializerSettings { DateParseHandling = DateParseHandling.None };
 
         private readonly string contentUrl;
         private readonly IHttpTransport http;
@@ -125,7 +126,7 @@ namespace KruChaang.Games
         {
             try
             {
-                return JsonConvert.DeserializeObject<T>(response.Body) ?? new T();
+                return JsonConvert.DeserializeObject<T>(response.Body, NoDateParseSettings) ?? new T();
             }
             catch (JsonException ex)
             {

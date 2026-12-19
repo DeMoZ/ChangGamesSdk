@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -17,6 +18,7 @@ namespace KruChaang.Games.Testing
             public HashSet<string> Owned { get; } = new HashSet<string>(StringComparer.Ordinal);
         }
 
+        private static readonly JsonSerializerSettings NoDateParseSettings = new JsonSerializerSettings { DateParseHandling = DateParseHandling.None };
         private readonly Dictionary<string, BackendPlayer> tokens = new Dictionary<string, BackendPlayer>(StringComparer.Ordinal);
         private readonly Dictionary<string, PlayerStore> stores = new Dictionary<string, PlayerStore>(StringComparer.Ordinal);
         private readonly Queue<HttpResponse> nextFailures = new Queue<HttpResponse>();
@@ -129,7 +131,7 @@ namespace KruChaang.Games.Testing
 
             if (request.Method == "POST")
             {
-                var incoming = JsonConvert.DeserializeObject<ProgressLogs>(request.Body) ?? new ProgressLogs();
+                var incoming = JsonConvert.DeserializeObject<ProgressLogs>(request.Body, NoDateParseSettings) ?? new ProgressLogs();
                 var returned = new ProgressLogs();
                 if (incoming.Words != null)
                 {
@@ -172,7 +174,12 @@ namespace KruChaang.Games.Testing
 
             if (request.Method == "PUT")
             {
-                var body = JObject.Parse(request.Body);
+                JObject body;
+                using (var reader = new JsonTextReader(new StringReader(request.Body)) { DateParseHandling = DateParseHandling.None })
+                {
+                    body = JObject.Load(reader);
+                }
+
                 var baseRevision = (int)body["baseRevision"];
                 var currentRevision = current?.Revision ?? 0;
                 if (baseRevision != currentRevision)

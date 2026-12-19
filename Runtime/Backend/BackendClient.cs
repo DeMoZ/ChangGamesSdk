@@ -11,6 +11,7 @@ namespace KruChaang.Games
     {
         private const int MaxRetries = 3;
         private static readonly double[] BackoffSeconds = { 1.0, 2.0, 4.0 };
+        private static readonly JsonSerializerSettings NoDateParseSettings = new JsonSerializerSettings { DateParseHandling = DateParseHandling.None };
 
         private readonly string apiUrl;
         private readonly IHttpTransport http;
@@ -218,7 +219,7 @@ namespace KruChaang.Games
         {
             try
             {
-                return JsonConvert.DeserializeObject<T>(response.Body) ?? new T();
+                return JsonConvert.DeserializeObject<T>(response.Body, NoDateParseSettings) ?? new T();
             }
             catch (JsonException)
             {
