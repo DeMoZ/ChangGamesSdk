@@ -42,16 +42,15 @@ namespace KruChaang.Games.Testing
             SignInAnonymouslyCalls++;
             if (SessionTokenExists)
             {
-                if (string.IsNullOrEmpty(PlayerId))
-                {
-                    PlayerId = CachedPlayerId;
-                    IsGuest = CachedIsGuest;
-                }
+                PlayerId = CachedPlayerId;
+                IsGuest = CachedIsGuest;
             }
             else
             {
                 PlayerId = GuestPlayerId;
                 IsGuest = true;
+                CachedPlayerId = GuestPlayerId;
+                CachedIsGuest = true;
                 SessionTokenExists = true;
             }
 
@@ -70,6 +69,8 @@ namespace KruChaang.Games.Testing
             SignInWithGoogleCalls++;
             PlayerId = GooglePlayerId;
             IsGuest = false;
+            CachedPlayerId = GooglePlayerId;
+            CachedIsGuest = false;
             IsSignedIn = true;
             SessionTokenExists = true;
             AccessToken = TakeToken();
@@ -85,6 +86,8 @@ namespace KruChaang.Games.Testing
             }
 
             IsGuest = false;
+            CachedPlayerId = PlayerId;
+            CachedIsGuest = false;
             return Task.FromResult(true);
         }
 
@@ -95,9 +98,9 @@ namespace KruChaang.Games.Testing
             IsSignedIn = false;
             IsGuest = false;
             AccessToken = null;
-            PlayerId = null;
             if (clearCredentials)
             {
+                PlayerId = null;
                 SessionTokenExists = false;
             }
         }

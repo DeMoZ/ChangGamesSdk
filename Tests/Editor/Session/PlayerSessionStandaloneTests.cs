@@ -328,6 +328,69 @@ namespace KruChaang.Games.Tests
         }
 
         [Test]
+        public void Standalone_401Refresh_PreservesGuestPlayerIdAndGuestFlag()
+        {
+            var (bridge, start) = CreateStandalone("dev-mytharmy.kruchaang.win");
+            var auth = new FakeStandaloneAuth { GuestPlayerId = "guest-player" };
+            var http = new ScriptedHttpTransport();
+            http.Enqueue(401, "{\"code\":\"unauthorized\",\"message\":\"Expired\"}");
+            http.Enqueue(200, "{\"playerId\":\"guest-player\",\"env\":\"dev\",\"signInProvider\":\"anonymous\"}");
+
+            var session = PlayerSession.CreateAsync(bridge, start, new PlayerSessionOptions
+            {
+                HttpTransport = http,
+                StandaloneAuth = auth,
+                Delay = new ImmediateDelay()
+            }).Result;
+
+            session.SignInAsGuestAsync().Wait();
+            var player = session.Backend.GetMeAsync().Result;
+
+            Assert.AreEqual("guest-player", player.PlayerId);
+            Assert.AreEqual("guest-player", session.PlayerId);
+            Assert.IsTrue(session.IsGuest);
+            Assert.IsTrue(auth.IsGuest);
+        }
+
+        [Test]
+        public void Standalone_401Refresh_PreservesGoogleAndLinkedIdentity()
+        {
+            var (bridge, start) = CreateStandalone("dev-mytharmy.kruchaang.win");
+            var auth = new FakeStandaloneAuth { GuestPlayerId = "guest-77", GooglePlayerId = "google-player" };
+            var google = new FakeGoogleIdTokenSource();
+            var http = new ScriptedHttpTransport();
+            http.Enqueue(401, "{\"code\":\"unauthorized\",\"message\":\"Expired\"}");
+            http.Enqueue(200, "{\"playerId\":\"guest-77\",\"env\":\"dev\",\"signInProvider\":\"google.com\"}");
+            http.Enqueue(401, "{\"code\":\"unauthorized\",\"message\":\"Expired\"}");
+            http.Enqueue(200, "{\"playerId\":\"google-player\",\"env\":\"dev\",\"signInProvider\":\"google.com\"}");
+
+            var session = PlayerSession.CreateAsync(bridge, start, new PlayerSessionOptions
+            {
+                GoogleWebClientId = "web-client-id",
+                HttpTransport = http,
+                StandaloneAuth = auth,
+                GoogleIdTokenSource = google,
+                Delay = new ImmediateDelay()
+            }).Result;
+
+            session.SignInAsGuestAsync().Wait();
+            session.ContinueWithGoogleAsync().Wait();
+            session.Backend.GetMeAsync().Wait();
+
+            Assert.AreEqual("guest-77", session.PlayerId);
+            Assert.IsFalse(session.IsGuest);
+            Assert.IsFalse(auth.IsGuest);
+
+            session.SignOut();
+            session.SignInWithGoogleAsync().Wait();
+            session.Backend.GetMeAsync().Wait();
+
+            Assert.AreEqual("google-player", session.PlayerId);
+            Assert.IsFalse(session.IsGuest);
+            Assert.IsFalse(auth.IsGuest);
+        }
+
+        [Test]
         public void Changed_RaisedOnEveryStateChange()
         {
             var (bridge, start) = CreateStandalone("dev-mytharmy.kruchaang.win");
