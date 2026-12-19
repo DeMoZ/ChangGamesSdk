@@ -9,6 +9,7 @@ namespace KruChaang.Games
     {
         public const double LaunchWaitSeconds = 5.0;
         public const double TokenTimeoutSeconds = 10.0;
+        public const double PurchaseTimeoutSeconds = 300.0;
 
         private enum State
         {
@@ -145,6 +146,37 @@ namespace KruChaang.Games
                 },
                 exception => source.TrySetException(exception));
             return source.Task;
+        }
+
+        public Task<PurchaseResult> RequestPurchaseAsync(string productId)
+        {
+            var source = new TaskCompletionSource<PurchaseResult>();
+            if (!IsBridgeHosted)
+            {
+                source.SetResult(PurchaseResult.NotAvailable);
+                return source.Task;
+            }
+
+            var payload = new JObject { ["productId"] = productId ?? string.Empty };
+            Register(MessageTypes.PurchaseRequest, payload, MessageTypes.PurchaseResult, PurchaseTimeoutSeconds,
+                envelope =>
+                {
+                    var raw = (envelope.Payload["result"] as JValue)?.Value as string;
+                    source.TrySetResult(PurchaseResultWire.Parse(raw));
+                },
+                _ => source.TrySetResult(PurchaseResult.Failed));
+            return source.Task;
+        }
+
+        public bool RequestSignIn()
+        {
+            if (!IsBridgeHosted)
+            {
+                return false;
+            }
+
+            SendEnvelope(MessageTypes.SignInRequest, null, new JObject());
+            return true;
         }
 
         public bool Exit(string reason)

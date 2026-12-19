@@ -61,6 +61,16 @@ namespace KruChaang.Games
             return Protocol.RequestTokenAsync();
         }
 
+        public Task<PurchaseResult> RequestPurchaseAsync(string productId)
+        {
+            return Protocol.RequestPurchaseAsync(productId);
+        }
+
+        public bool RequestSignIn()
+        {
+            return Protocol.RequestSignIn();
+        }
+
         public bool Exit(string reason = null)
         {
             return Protocol.Exit(reason);

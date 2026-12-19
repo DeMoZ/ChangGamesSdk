@@ -145,6 +145,24 @@ bash "Tools~/fetch-vectors.sh" vectors-vX.Y.Z
 
 Then run the EditMode tests, update `LearningRules` if any rule changed, and record the new tag in `CHANGELOG.md`.
 
+## Purchases and sign-in
+
+```csharp
+var outcome = await session.PurchaseAsync("mytharmy.full");
+if (outcome.Result == PurchaseResult.SignInNeeded)
+{
+    session.RequestSignIn();
+}
+else if (outcome.IsOwned)
+{
+    UnlockFullGame();
+}
+```
+
+- `PlayerSession.PurchaseAsync(productId)` sends `purchase.request` through `HostBridge.RequestPurchaseAsync(productId)` (`ProtocolBridge.RequestPurchaseAsync`, 300 s timeout) and maps the reply to `PurchaseResult` (`Success`, `Cancelled`, `Failed`, `NotAvailable`, `SignInNeeded`). After `Success`, it re-reads `BackendClient.GetEntitlementsAsync()` and sets `PurchaseOutcome.IsOwned` to true only if the backend lists the product.
+- Standalone and navigate sessions return `PurchaseResult.NotAvailable` without sending a message.
+- `PlayerSession.RequestSignIn()` (forwarding `HostBridge.RequestSignIn()`) sends `signin.request` while bridge-hosted so Chang can close the game and open its sign-in flow; it returns `false` standalone.
+
 ## Tests and CI
 
 The host project `.ci/HostProject` (pinned to Unity `6000.3.12f1`) mounts this package via `file:../../..` and lists `"com.kruchaang.games.sdk"` in `"testables"` for both local runs and CI. Close any Unity Editor that has `.ci/HostProject` open, then run the EditMode tests and the `.meta` check from the repo root:

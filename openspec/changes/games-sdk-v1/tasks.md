@@ -106,9 +106,9 @@ No `UnityEngine` calls in `Runtime/Environment/` and `Runtime/Protocol/`. Test h
 
 ## 12. Purchase and sign-in requests
 
-- [ ] 12.1 Add `Runtime/Protocol/PurchaseResult.cs` and `ProtocolBridge.RequestPurchaseAsync` / `RequestSignIn` (S6, S12); forward them on `HostBridge`. Tests `Tests/Editor/Protocol/ProtocolBridgePurchaseTests.cs`: `Purchase_SendsRequestWithProductIdAndId`, `PurchaseResult_Values_Map` (five cases), `PurchaseResult_Unknown_IsFailed`, `Purchase_NoReplyIn300Seconds_IsFailed`, `Purchase_ErrorReply_IsFailed`, `Purchase_Standalone_NotAvailableNothingSent`, `Purchase_Navigate_NotAvailable`, `SignIn_Hosted_SendsSigninRequest`, `SignIn_Standalone_ReturnsFalseNothingSent`. Verify: these tests pass.
-- [ ] 12.2 `PlayerSession.PurchaseAsync` → `PurchaseOutcome` and `PlayerSession.RequestSignIn`. Tests `Tests/Editor/Session/PlayerSessionPurchaseTests.cs`: `Purchase_SuccessAndListed_Owned`, `Purchase_SuccessNotListed_NotOwned`, `Purchase_Cancelled_NoEntitlementsRead`, `Purchase_Standalone_NotAvailable`. Verify: these tests pass, run-tests and the meta check pass.
-- [ ] 12.3 README "Purchases and sign-in". Verify: the names exist (grep).
+- [x] 12.1 Add `Runtime/Protocol/PurchaseResult.cs` and `ProtocolBridge.RequestPurchaseAsync` / `RequestSignIn` (S6, S12); forward them on `HostBridge`. Tests `Tests/Editor/Protocol/ProtocolBridgePurchaseTests.cs`: `Purchase_SendsRequestWithProductIdAndId`, `PurchaseResult_Values_Map` (five cases), `PurchaseResult_Unknown_IsFailed`, `Purchase_NoReplyIn300Seconds_IsFailed`, `Purchase_ErrorReply_IsFailed`, `Purchase_Standalone_NotAvailableNothingSent`, `Purchase_Navigate_NotAvailable`, `SignIn_Hosted_SendsSigninRequest`, `SignIn_Standalone_ReturnsFalseNothingSent`. Verify: these tests pass.
+- [x] 12.2 `PlayerSession.PurchaseAsync` → `PurchaseOutcome` and `PlayerSession.RequestSignIn`. Tests `Tests/Editor/Session/PlayerSessionPurchaseTests.cs`: `Purchase_SuccessAndListed_Owned`, `Purchase_SuccessNotListed_NotOwned`, `Purchase_Cancelled_NoEntitlementsRead`, `Purchase_Standalone_NotAvailable`. Verify: these tests pass, run-tests and the meta check pass.
+- [x] 12.3 README "Purchases and sign-in". Verify: the names exist (grep).
 
 ## 13. Fake host and fake backend
 

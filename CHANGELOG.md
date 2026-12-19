@@ -8,6 +8,7 @@
 - `PlayerSession`, `PlayerSessionOptions`, `JwtExpiry`, `IStandaloneAuth` / `UnityStandaloneAuth` (`com.unity.services.authentication` `3.6.0`), `IGoogleIdTokenSource` / `WebGLGoogleIdTokenSource`, `Runtime/Plugins/WebGL/KruChaangGoogleSignIn.jslib`, `WebGLTemplates~/google-auth/index.html`, and `FakeStandaloneAuth` / `FakeGoogleIdTokenSource` in `Testing/`.
 - `ContentClient`, `ContentManifest`, `ContentBase` (and models with `SentenceWordModifiers`), `MediaPath`, `IAudioClipLoader` / `UnityAudioClipLoader` matched against `DeMoZ/KruChaangPlatform` `contracts/content-base.schema.json` at `contracts-v1.0.0`.
 - `LearningRules` (`UpdateMark`, `AppendAnswer`, `GetHiddenWordIndices`, `CheckSentence`, `NormalizeUtcTime`), models (`LearningQuestionKind`, `MarkUpdateResult`, `SentenceCheckWord`, `SentenceCheckResult`), `Tools~/fetch-vectors.sh`, and pinned vector suite from `DeMoZ/KruChaangPlatform` tag `vectors-v1.0.0`.
+- Protocol 1 purchase and sign-in requests (`PurchaseResult`, `PurchaseOutcome`, `ProtocolBridge.RequestPurchaseAsync` / `RequestSignIn`, `HostBridge` forwarding, `PlayerSession.PurchaseAsync` with entitlements confirmation, and `PlayerSession.RequestSignIn`).
 
 ### Removed
 

@@ -196,6 +196,29 @@ namespace KruChaang.Games
             SetState(SessionState.NeedsSignIn);
         }
 
+        public async Task<PurchaseOutcome> PurchaseAsync(string productId)
+        {
+            if (!IsHosted || bridge == null)
+            {
+                return new PurchaseOutcome(PurchaseResult.NotAvailable, false);
+            }
+
+            var result = await bridge.RequestPurchaseAsync(productId);
+            if (result != PurchaseResult.Success)
+            {
+                return new PurchaseOutcome(result, false);
+            }
+
+            var owned = await Backend.GetEntitlementsAsync();
+            var isOwned = owned != null && owned.Contains(productId);
+            return new PurchaseOutcome(result, isOwned);
+        }
+
+        public bool RequestSignIn()
+        {
+            return IsHosted && bridge != null && bridge.RequestSignIn();
+        }
+
         private async Task InitializeAsync(HostStartResult start)
         {
             var http = options.HttpTransport ?? new UnityWebRequestTransport();
