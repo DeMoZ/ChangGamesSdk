@@ -6,6 +6,7 @@
 
 - Full `BackendClient` (`PostChangedLogsAsync`, `GetSaveAsync`, `PutSaveAsync`, `GetEntitlementsAsync`, retries with `Retry-After` / exponential backoff via `IRealtimeDelay` / `UnityRealtimeDelay`, and 401 refresh-once handling) matched against `DeMoZ/KruChaangPlatform` `contracts-v1.1.0`; `ImmediateDelay` in `Testing/`.
 - `PlayerSession`, `PlayerSessionOptions`, `JwtExpiry`, `IStandaloneAuth` / `UnityStandaloneAuth` (`com.unity.services.authentication` `3.6.0`), `IGoogleIdTokenSource` / `WebGLGoogleIdTokenSource`, `Runtime/Plugins/WebGL/KruChaangGoogleSignIn.jslib`, `WebGLTemplates~/google-auth/index.html`, and `FakeStandaloneAuth` / `FakeGoogleIdTokenSource` in `Testing/`.
+- `ContentClient`, `ContentManifest`, `ContentBase` (and models with `SentenceWordModifiers`), `MediaPath`, `IAudioClipLoader` / `UnityAudioClipLoader` matched against `DeMoZ/KruChaangPlatform` `contracts/content-base.schema.json` at `contracts-v1.0.0`.
 
 ### Removed
 

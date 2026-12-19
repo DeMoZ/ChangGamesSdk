@@ -31,6 +31,7 @@ namespace KruChaang.Games
         public string UiLanguage { get; private set; }
         public string LearnLanguage { get; private set; }
         public BackendClient Backend { get; private set; }
+        public ContentClient Content { get; private set; }
         public string PlayerId => IsHosted ? null : standaloneAuth.PlayerId;
 
         public event Action Changed;
@@ -211,6 +212,7 @@ namespace KruChaang.Games
                 LearnLanguage = start.Launch.LearnLanguage;
                 State = SessionState.SignedIn;
                 Backend = new BackendClient(ApiUrl, http, this, options.Log, options.Delay);
+                Content = new ContentClient(ContentUrl, http, options.AudioClipLoader);
                 return;
             }
 
@@ -223,6 +225,7 @@ namespace KruChaang.Games
             ApiUrl = EnvironmentTable.ApiUrl(Environment);
             ContentUrl = EnvironmentTable.ContentUrl(Environment);
             Backend = new BackendClient(ApiUrl, http, this, options.Log, options.Delay);
+            Content = new ContentClient(ContentUrl, http, options.AudioClipLoader);
 
             await EnsureStandaloneInitializedAsync();
             if (standaloneAuth.SessionTokenExists)

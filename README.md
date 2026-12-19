@@ -114,6 +114,20 @@ var owned = await client.GetEntitlementsAsync();
 - Retries and errors: 429, 5xx and network errors (status 0) are retried up to 3 times using `Retry-After` seconds when provided, else 1, 2 and 4 seconds of real time via `IRealtimeDelay` (`UnityRealtimeDelay` at runtime, `ImmediateDelay` in tests). On 401 the client calls `GetTokenAsync(true)` once and retries; a second 401 calls `ReportUnauthorized()` and throws `BackendException` with `IsUnauthorized`. Other non-2xx statuses throw `BackendException` (`Status`, `Code`, `Message`, `IsUnauthorized`). The log callback receives only the method, path and status.
 - `IHttpTransport` is the HTTP seam; `UnityWebRequestTransport` is the runtime implementation and works in WebGL.
 
+## Content
+
+`ContentClient` reads the published content base and word sound files of the current environment without sending a bearer token. `PlayerSession.Content` exposes a preconfigured instance:
+
+```csharp
+var contentBase = await session.Content.GetBaseAsync();
+var clip = await session.Content.LoadSoundAsync(contentBase.Words[0].Media.Sound.Female);
+session.Content.Release(contentBase.Words[0].Media.Sound.Female);
+```
+
+- `GetManifestAsync()` reads `<contentUrl>manifest.json` (`ContentManifest`: `ContentVersion`, `PublishedAt`).
+- `GetBaseAsync()` reads the manifest, then `<contentUrl><contentVersion>/base.json` into `ContentBase` (`Schema`, `ContentVersion`, `LearnLanguage`, `Books`, `Words`, `Sentences`, `ContentWord`, `ContentSentence`, `SentenceWord`, `SentenceWordModifiers`, `WordMedia`, `VoicePair`), caching one base per content version in memory. An unknown `schema` value fails with an error naming it.
+- `LoadSoundAsync(mediaPath)` validates the relative path with `MediaPath` (refusing empty, absolute, scheme, `..` or backslash paths without sending a request), escapes each path segment, loads via `IAudioClipLoader` (`UnityAudioClipLoader` at runtime), and caches the clip until `Release(mediaPath)` or `ReleaseAll()` is called.
+
 ## Tests and CI
 
 The host project `.ci/HostProject` (pinned to Unity `6000.3.12f1`) mounts this package via `file:../../..` and lists `"com.kruchaang.games.sdk"` in `"testables"` for both local runs and CI. Close any Unity Editor that has `.ci/HostProject` open, then run the EditMode tests and the `.meta` check from the repo root:

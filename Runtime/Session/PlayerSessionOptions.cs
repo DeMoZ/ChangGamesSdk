@@ -9,6 +9,7 @@ namespace KruChaang.Games
         public GameEnvironment EditorEnvironment { get; set; } = GameEnvironment.Dev;
         public string Hostname { get; set; }
         public IHttpTransport HttpTransport { get; set; }
+        public IAudioClipLoader AudioClipLoader { get; set; }
         public IStandaloneAuth StandaloneAuth { get; set; }
         public IGoogleIdTokenSource GoogleIdTokenSource { get; set; }
         public IRealtimeDelay Delay { get; set; }
