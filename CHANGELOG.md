@@ -9,6 +9,7 @@
 - `ContentClient`, `ContentManifest`, `ContentBase` (and models with `SentenceWordModifiers`), `MediaPath`, `IAudioClipLoader` / `UnityAudioClipLoader` matched against `DeMoZ/KruChaangPlatform` `contracts/content-base.schema.json` at `contracts-v1.0.0`.
 - `LearningRules` (`UpdateMark`, `AppendAnswer`, `GetHiddenWordIndices`, `CheckSentence`, `NormalizeUtcTime`), models (`LearningQuestionKind`, `MarkUpdateResult`, `SentenceCheckWord`, `SentenceCheckResult`), `Tools~/fetch-vectors.sh`, and pinned vector suite from `DeMoZ/KruChaangPlatform` tag `vectors-v1.0.0`.
 - Protocol 1 purchase and sign-in requests (`PurchaseResult`, `PurchaseOutcome`, `ProtocolBridge.RequestPurchaseAsync` / `RequestSignIn`, `HostBridge` forwarding, `PlayerSession.PurchaseAsync` with entitlements confirmation, and `PlayerSession.RequestSignIn`).
+- v1 testing fakes in `KruChaang.Games.Sdk.Testing` (`FakeHost` with `Install()` runner, `FakeBackend`, `FakeStandaloneAuth`, `FakeGoogleIdTokenSource`, `ImmediateDelay`).
 
 ### Removed
 

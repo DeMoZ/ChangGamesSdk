@@ -163,6 +163,31 @@ else if (outcome.IsOwned)
 - Standalone and navigate sessions return `PurchaseResult.NotAvailable` without sending a message.
 - `PlayerSession.RequestSignIn()` (forwarding `HostBridge.RequestSignIn()`) sends `signin.request` while bridge-hosted so Chang can close the game and open its sign-in flow; it returns `false` standalone.
 
+## Run without Chang
+
+`KruChaang.Games.Sdk.Testing` (namespace `KruChaang.Games.Testing`) provides `FakeHost`, `FakeBackend`, `FakeStandaloneAuth`, `FakeGoogleIdTokenSource`, and `ImmediateDelay` so a game can run in the Editor and in tests without Chang or a live backend:
+
+```csharp
+var fakeBackend = new FakeBackend();
+var fakeHost = new FakeHost { Backend = fakeBackend };
+fakeHost.Install();
+
+var bridge = HostBridge.Create(new HostBridgeOptions
+{
+    Transport = fakeHost,
+    Fragment = "#host=chang&v=1"
+});
+var session = await PlayerSession.CreateAsync(bridge, new PlayerSessionOptions
+{
+    GameId = "mytharmy",
+    HttpTransport = fakeBackend
+});
+```
+
+- `FakeHost.Install()` adds a hidden runner that calls `FakeHost.Flush()` every frame in play mode; in unit tests, call `Flush()` explicitly to deliver queued host replies. Configure `Launch`, `Silent`, `NextToken`, and `PurchaseResults`, or call `Pause()`, `Resume()`, and `Back()`.
+- `FakeBackend` implements `IHttpTransport` in memory with token validation, progress logs, game save revisions (409 on conflict), `Grant` / `Revoke` entitlements, and `FailNext(status, retryAfter)`.
+- The `KruChaang.Games.Sdk.Testing` assembly compiles only when `UNITY_EDITOR || KRUCHAANG_GAMES_FAKE_HOST` is defined. Add `KRUCHAANG_GAMES_FAKE_HOST` in Player Settings only for standalone development builds that use the fakes; release WebGL builds exclude them automatically.
+
 ## Tests and CI
 
 The host project `.ci/HostProject` (pinned to Unity `6000.3.12f1`) mounts this package via `file:../../..` and lists `"com.kruchaang.games.sdk"` in `"testables"` for both local runs and CI. Close any Unity Editor that has `.ci/HostProject` open, then run the EditMode tests and the `.meta` check from the repo root:
