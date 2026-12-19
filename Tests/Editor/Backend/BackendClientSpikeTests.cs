@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using KruChaang.Games.Testing;
 using NUnit.Framework;
 
 namespace KruChaang.Games.Tests
@@ -15,7 +16,7 @@ namespace KruChaang.Games.Tests
             http = new ScriptedHttpTransport();
             tokens = new StaticTokenSource();
             logs = new List<string>();
-            return new BackendClient(apiUrl, http, tokens, logs.Add);
+            return new BackendClient(apiUrl, http, tokens, logs.Add, new ImmediateDelay());
         }
 
         private static BackendException Failure(Task task)
@@ -102,6 +103,9 @@ namespace KruChaang.Games.Tests
         public void Non2xxWithoutJson_ThrowsWithStatus()
         {
             var client = Create();
+            http.Enqueue(502, "<html>Bad gateway</html>");
+            http.Enqueue(502, "<html>Bad gateway</html>");
+            http.Enqueue(502, "<html>Bad gateway</html>");
             http.Enqueue(502, "<html>Bad gateway</html>");
             var exception = Failure(client.GetMeAsync());
             Assert.AreEqual(502, exception.Status);

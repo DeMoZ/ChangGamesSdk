@@ -2,6 +2,10 @@
 
 ## 1.0.0 (unreleased)
 
+### Added
+
+- Full `BackendClient` (`PostChangedLogsAsync`, `GetSaveAsync`, `PutSaveAsync`, `GetEntitlementsAsync`, retries with `Retry-After` / exponential backoff via `IRealtimeDelay` / `UnityRealtimeDelay`, and 401 refresh-once handling) matched against `DeMoZ/KruChaangPlatform` `contracts-v1.1.0`; `ImmediateDelay` in `Testing/`.
+
 ### Removed
 
 - Removed the v0 contract (`IMinigame`, `IGameHost`, `IPlayerContext`, `IGameSave`, `GameSaveSlot`, `IQuestionService`, `IQuestionSession`, `QuestionPreset`, `QuestionAvailability`, `AnswerResult`, `IEntitlements`, `ProductInfo`, `PurchaseResult`, `IGameLocalization`, `IGameAudio`, `IGameTheme`, `MinigameDefinition`, and the v0 fakes in `Testing/`). `LocalizationTable` stays.
