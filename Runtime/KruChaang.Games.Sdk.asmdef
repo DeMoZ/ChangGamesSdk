@@ -1,7 +1,11 @@
 {
   "name": "KruChaang.Games.Sdk",
   "rootNamespace": "KruChaang.Games",
-  "references": [],
+  "references": [
+    "Unity.Services.Authentication",
+    "Unity.Services.Core",
+    "Unity.Services.Core.Environments"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

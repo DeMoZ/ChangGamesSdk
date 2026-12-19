@@ -64,6 +64,31 @@ Open in desktop Chrome:
 - `http://localhost:8000/index-changhost.html#host=chang&v=1`: Hosted through the injected `changHost` object.
 - `http://localhost:8000/#host=chang&v=1&token=<fake JWT from parent.html>&env=dev&return=http%3A%2F%2Flocalhost%3A8001%2Fparent.html`: Hosted via navigate, no fragment in the address bar, Exit goes to `parent.html`.
 
+## Player session
+
+`PlayerSession` resolves the player's identity, access token, environment, and URLs after `HostBridge.Started`:
+
+```csharp
+var session = await PlayerSession.CreateAsync(bridge, new PlayerSessionOptions
+{
+    GameId = "mytharmy",
+    GoogleWebClientId = "<KruChaang Web OAuth client id>",
+    EditorEnvironment = GameEnvironment.Dev
+});
+
+if (session.State == SessionState.NeedsSignIn)
+{
+    await session.SignInWithGoogleAsync();
+}
+```
+
+- **Hosted vs standalone**: when `bridge.IsHosted`, `session.IsHosted` is true, `session.State` is `SessionState.SignedIn`, and no login screen is shown. The session uses the host's token, environment, `ApiUrl`, `ContentUrl`, `UiLanguage`, `LearnLanguage`, and `IsGuest`. In bridge mode, tokens under 5 minutes from expiry (or with unreadable `exp`) are refreshed via `auth.refresh`; in navigate mode, `TokenExpiring` is raised and `ReturnForNewToken()` navigates back with `#game=<GameId>`. If the backend rejects the host token with 401 twice, the session drops the host token and switches to `SessionState.NeedsSignIn`.
+- **Standalone**: the environment comes from the page hostname (`dev-*`, `localhost`, `127.0.0.1` → `dev`; otherwise `production`; `EditorEnvironment` in the Editor). A cached Unity Authentication session is restored automatically; otherwise `State` is `SessionState.NeedsSignIn` and the game offers `SignInWithGoogleAsync()` and `SignInAsGuestAsync()`. For a standalone guest, `ContinueWithGoogleAsync()` links the Google account (keeping the player id) or, if that Google account already belongs to another player, signs out the guest and signs in as that player (guest progress is not merged). `SignOut()` clears the standalone session; it does nothing while hosted.
+- **WebGL Google sign-in setup**:
+  - Copy `WebGLTemplates~/google-auth/` (containing `index.html`) into the game's WebGL template so `<game-origin>/<path>/google-auth/` is served alongside the game.
+  - Link the game's Unity project to Chang's Unity Cloud project so standalone players share the same Unity player ids as Chang.
+  - Configure `PlayerSessionOptions.GoogleWebClientId` with the public OAuth Web client id and add each game site's origin and `<game-origin>/google-auth/` redirect URI to the Google OAuth client in Google Cloud Console.
+
 ## Backend client
 
 `BackendClient` calls the KruChaang backend API v1 with a bearer token from `IAccessTokenSource` (for example `PlayerSession` or `HostTokenSource`):

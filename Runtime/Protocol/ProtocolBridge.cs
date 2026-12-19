@@ -47,6 +47,7 @@ namespace KruChaang.Games
         public bool IsHosted => Result != null && Result.IsHosted;
         public string HostOrigin { get; private set; }
         public IHostTransport Transport => transport;
+        internal string NavigateExitUrl => fragment?.ExitUrl;
 
         public ProtocolBridge(IHostTransport transport, IEnumerable<string> extraHostOrigins = null, Action<string> log = null)
         {
