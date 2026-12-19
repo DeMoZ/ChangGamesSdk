@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-spike
+
+- Host bridge (`HostBridge`, `ProtocolBridge`, `HostFragment`, `HostOrigins`, `LaunchInfo`, `SafeArea`, `EnvironmentTable`): protocol 1 over `window.parent.postMessage` (with exact origin allowlist) and Android WebView `changHost` transports, plus navigate mode (`#host=chang&v=1&token=...&env=...`) with immediate fragment clearing, `ready`/`launch` handshake, `auth.refresh`/`auth.token` request matching, `pause`/`resume`, `back`, and `exit`.
+- `HostTokenSource` and `IAccessTokenSource`: supplies the host launch token and refreshes it via `auth.refresh`.
+- Minimal `BackendClient` (`GetMeAsync`, `GetProgressAsync`) over `IHttpTransport` / `UnityWebRequestTransport`, with `BackendPlayer`, `ProgressLogs`, `ProgressLog`, `LogAnswer`, and `BackendException`; API field names verified against `DeMoZ/KruChaangPlatform` `docs/API.md` and tag `contracts-v1.0.0`.
+- GitHub Actions CI (`.github/workflows/ci.yml`) with `meta-check` (`Tools~/check-metas.sh`) and `editmode-tests` on `.ci/HostProject` (Unity `6000.3.12f1`), plus the WebGL bridge smoke scene and local test pages.
+- The v0 contract types (`IMinigame`, `IGameHost`, `FakeGameHost`, and related v0 interfaces and models) are still present in this spike package and are removed in `1.0.0`.
+
 ## 0.1.0
 
 - Contract types: `IMinigame`, `IGameHost`, `IPlayerContext`, `IGameSave`, `IQuestionService`, `IQuestionSession`, `IEntitlements`, `IGameLocalization`, `IGameAudio`, `IGameTheme`, `MinigameDefinition` and their data types.

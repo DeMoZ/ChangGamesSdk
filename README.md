@@ -7,7 +7,7 @@ Client library for Unity WebGL games that Chang (KruChaang) opens in a full-scre
 Add the package to the game project's `Packages/manifest.json` by git URL with a version tag:
 
 ```json
-"com.kruchaang.games.sdk": "https://github.com/DeMoZ/ChangGamesSdk.git#v0.1.0"
+"com.kruchaang.games.sdk": "https://github.com/DeMoZ/ChangGamesSdk.git#v1.0.0-spike"
 ```
 
 For local development of the SDK itself use a path instead: `"com.kruchaang.games.sdk": "file:/path/to/ChangGamesSdk"`.
@@ -94,6 +94,19 @@ var progress = await client.GetProgressAsync("Thai");
 - `GetMeAsync()` returns a `BackendPlayer` (`PlayerId`, `Env`, `SignInProvider`); `GetProgressAsync(lang)` returns `ProgressLogs` with `Words` and `Sentences` (`ProgressLog`, `LogAnswer`); the lists are never null.
 - A status outside 200-299 throws `BackendException` (`Status`, `Code`, `Message`, `IsUnauthorized`). The log callback gets only the method, the path and the status.
 - `IHttpTransport` is the seam for tests; `UnityWebRequestTransport` is the real one and works in WebGL.
+
+## Tests and CI
+
+The host project `.ci/HostProject` (pinned to Unity `6000.3.12f1`) mounts this package via `file:../../..` and lists `"com.kruchaang.games.sdk"` in `"testables"` for both local runs and CI. Close any Unity Editor that has `.ci/HostProject` open, then run the EditMode tests and the `.meta` check from the repo root:
+
+```bash
+"/Applications/Unity/Hub/Editor/6000.3.12f1/Unity.app/Contents/MacOS/Unity" -batchmode -nographics -projectPath .ci/HostProject -runTests -testPlatform EditMode -testResults "$TMPDIR/sdk-editmode.xml" -logFile -
+bash "Tools~/check-metas.sh"
+```
+
+- `Tools~/check-metas.sh` checks that every imported file and folder has a committed `.meta` with a unique GUID and no orphaned `.meta` remains (paths starting with `.` or ending with `~` are not imported by Unity).
+- `.github/workflows/ci.yml` runs on pushes (all branches and `v*` tags) and pull requests into `main` with two jobs: `meta-check` (runs `bash "Tools~/check-metas.sh"`) and `editmode-tests` (`game-ci/unity-test-runner@v4` on `.ci/HostProject`, failing if no tests ran or if Unity wrote changes into the package).
+- Required GitHub Actions repository secrets for `editmode-tests`: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`.
 
 ## Versioning
 
