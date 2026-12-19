@@ -128,6 +128,23 @@ session.Content.Release(contentBase.Words[0].Media.Sound.Female);
 - `GetBaseAsync()` reads the manifest, then `<contentUrl><contentVersion>/base.json` into `ContentBase` (`Schema`, `ContentVersion`, `LearnLanguage`, `Books`, `Words`, `Sentences`, `ContentWord`, `ContentSentence`, `SentenceWord`, `SentenceWordModifiers`, `WordMedia`, `VoicePair`), caching one base per content version in memory. An unknown `schema` value fails with an error naming it.
 - `LoadSoundAsync(mediaPath)` validates the relative path with `MediaPath` (refusing empty, absolute, scheme, `..` or backslash paths without sending a request), escapes each path segment, loads via `IAudioClipLoader` (`UnityAudioClipLoader` at runtime), and caches the clip until `Release(mediaPath)` or `ReleaseAll()` is called.
 
+## Learning rules
+
+`LearningRules` implements the deterministic learning rules shared with Chang and the backend:
+
+- `LearningRules.UpdateMark(questionKind, mark, successSequence, hintUsed, isCorrect)` → `MarkUpdateResult` (`Mark`, `SuccessSequence`) for `LearningQuestionKind` (`Demonstration`, `SelectWord`, `MatchWords`, `SentenceSelectWord`).
+- `LearningRules.AppendAnswer(answers, entry)` appends a `LogAnswer` normalized to UTC milliseconds and trims to `LearningRules.LogLimit` (10).
+- `LearningRules.GetHiddenWordIndices(displayIndices, mark)` returns the hidden word indices of a sentence for a given mark.
+- `LearningRules.CheckSentence(expected, placed)` checks `SentenceCheckWord` entries by `LearnWord` and returns `SentenceCheckResult` (`IsCorrect`, `WrongWordKeys`).
+
+The test vectors (`mark-update.json`, `log-append.json`, `sentence-hidden-words.json`, `sentence-check.json`) and their pinned tag (`VERSION.txt`) are committed under `Tests/Editor/LearningVectors/`. To move the pin to a newer platform vectors release:
+
+```bash
+bash "Tools~/fetch-vectors.sh" vectors-vX.Y.Z
+```
+
+Then run the EditMode tests, update `LearningRules` if any rule changed, and record the new tag in `CHANGELOG.md`.
+
 ## Tests and CI
 
 The host project `.ci/HostProject` (pinned to Unity `6000.3.12f1`) mounts this package via `file:../../..` and lists `"com.kruchaang.games.sdk"` in `"testables"` for both local runs and CI. Close any Unity Editor that has `.ci/HostProject` open, then run the EditMode tests and the `.meta` check from the repo root:
