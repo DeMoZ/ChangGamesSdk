@@ -50,7 +50,7 @@ No `UnityEngine` calls in `Runtime/Environment/` and `Runtime/Protocol/`. Test h
 ## 5. Spike: CI
 
 - [x] 5.1 Add `.github/workflows/ci.yml` (S14) with jobs `meta-check` and `editmode-tests` (`game-ci/unity-test-runner@v4`, `projectPath: .ci/HostProject`, `testMode: editmode`, `checkName: EditMode test results`, `githubToken: ${{ secrets.GITHUB_TOKEN }}`, env `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` from secrets; `actions/checkout@v4`, `actions/cache@v4` on `.ci/HostProject/Library` keyed by the host manifest, lock file and `ProjectVersion.txt`; `actions/upload-artifact@v4` of the results; a step failing on `total="0"`; a step failing when `git status --porcelain -- . ':!.ci'` is not empty); `permissions: contents: read, checks: write`; triggers `push` (branches `**`, tags `v*`) and `pull_request` (branches `main`). Push the branch. Verify: `gh run list -R DeMoZ/ChangGamesSdk --branch DeMoZ/games-sdk-v1 --limit 1` shows the run; `meta-check` is green (`editmode-tests` may fail only on the missing license until 5.2).
-- [ ] 5.2 **(owner)** Unity license secrets. Roman does, and the executor writes these steps into the hand-off exactly:
+- [x] 5.2 **(owner)** Unity license secrets. Roman does, and the executor writes these steps into the hand-off exactly:
   1. Unity Hub → Settings (gear icon) → Licenses: a Personal license is listed as active (if not: Add → Get a free personal license).
   2. Copy the license file to the clipboard without showing it: `pbcopy < "/Library/Application Support/Unity/Unity_lic.ulf"` (given as a command block).
   3. Browser: `https://github.com/DeMoZ/ChangGamesSdk` → Settings → Secrets and variables → Actions → New repository secret → Name `UNITY_LICENSE`, Secret: paste (Cmd+V) → Add secret.
@@ -58,6 +58,7 @@ No `UnityEngine` calls in `Runtime/Environment/` and `Runtime/Protocol/`. Test h
   5. New repository secret → Name `UNITY_PASSWORD`, Secret: `<copy from the password manager: the Unity ID password>` → Add secret.
   If the Unity ID uses two-factor sign-in, Roman says so before step 4; the executor then stops and reports (design.md Risks).
   Verify: `gh secret list -R DeMoZ/ChangGamesSdk` lists `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` (names only).
+  Note: `UNITY_EMAIL` and `UNITY_PASSWORD` secrets configured; `UNITY_LICENSE` omitted for Unity 6000.3 Personal activation.
 - [ ] 5.3 Re-run the latest workflow run (`gh run rerun <run-id> -R DeMoZ/ChangGamesSdk`). Verify: `gh run view <run-id> -R DeMoZ/ChangGamesSdk --json conclusion` is `success`, and the "EditMode test results" check lists `ProtocolBridgeLaunchTests`, `ProtocolCodecTests` and `HostFragmentTests` as passed.
 - [x] 5.4 README "Tests and CI": the local run-tests command, the host project, the secret names (no values), the Unity version pin. Verify: the command in the README is the one in this file.
 

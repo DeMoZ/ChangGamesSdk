@@ -106,7 +106,7 @@ bash "Tools~/check-metas.sh"
 
 - `Tools~/check-metas.sh` checks that every imported file and folder has a committed `.meta` with a unique GUID and no orphaned `.meta` remains (paths starting with `.` or ending with `~` are not imported by Unity).
 - `.github/workflows/ci.yml` runs on pushes (all branches and `v*` tags) and pull requests into `main` with two jobs: `meta-check` (runs `bash "Tools~/check-metas.sh"`) and `editmode-tests` (`game-ci/unity-test-runner@v4` on `.ci/HostProject`, failing if no tests ran or if Unity wrote changes into the package).
-- Required GitHub Actions repository secrets for `editmode-tests`: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`.
+- Required GitHub Actions repository secrets for `editmode-tests`: for Unity 6000.3 Personal in CI, set `UNITY_EMAIL` and `UNITY_PASSWORD` and omit `UNITY_LICENSE` so `game-ci` uses `personal` activation (`UNITY_LICENSE` is only for license-file activation).
 
 ## Versioning
 
