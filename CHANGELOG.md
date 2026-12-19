@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 (unreleased)
+
+### Removed
+
+- Removed the v0 contract (`IMinigame`, `IGameHost`, `IPlayerContext`, `IGameSave`, `GameSaveSlot`, `IQuestionService`, `IQuestionSession`, `QuestionPreset`, `QuestionAvailability`, `AnswerResult`, `IEntitlements`, `ProductInfo`, `PurchaseResult`, `IGameLocalization`, `IGameAudio`, `IGameTheme`, `MinigameDefinition`, and the v0 fakes in `Testing/`). `LocalizationTable` stays.
+
 ## 1.0.0-spike
 
 - Host bridge (`HostBridge`, `ProtocolBridge`, `HostFragment`, `HostOrigins`, `LaunchInfo`, `SafeArea`, `EnvironmentTable`): protocol 1 over `window.parent.postMessage` (with exact origin allowlist) and Android WebView `changHost` transports, plus navigate mode (`#host=chang&v=1&token=...&env=...`) with immediate fragment clearing, `ready`/`launch` handshake, `auth.refresh`/`auth.token` request matching, `pause`/`resume`, `back`, and `exit`.

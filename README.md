@@ -1,6 +1,6 @@
 # ChangGamesSdk
 
-Client library for Unity WebGL games that Chang (KruChaang) opens in a full-screen frame or that run on their own page: the host bridge (protocol 1) and the backend client. The v0 contract (`IMinigame`, `IGameHost`, the fake host) is still in the package and is removed in `1.0.0`. Dependencies: `com.unity.ugui` (v0 types only), `com.unity.nuget.newtonsoft-json`, `com.unity.modules.unitywebrequest`.
+Client library for Unity WebGL games that Chang (KruChaang) opens in a full-screen frame or that run on their own page: the host bridge (protocol 1) and the backend client. Dependencies: `com.unity.nuget.newtonsoft-json`, `com.unity.modules.unitywebrequest`.
 
 ## Consume it
 
@@ -17,20 +17,6 @@ Assemblies:
 - `KruChaang.Games.Sdk` (`Runtime/`): the contract, namespace `KruChaang.Games`.
 - `KruChaang.Games.Sdk.Testing` (`Testing/`): the fake host and in-memory fakes.
 - `KruChaang.Games.Sdk.Tests` (`Tests/Editor/`): EditMode tests; add the package name to `"testables"` in the project manifest to run them.
-
-## Run a game with the fake host
-
-In a development scene, create a `FakeGameHost`, instantiate the game's entry prefab and launch it:
-
-```csharp
-var host = new FakeGameHost();
-var game = Instantiate(entryPrefab, canvasRoot).GetComponent<IMinigame>();
-host.Launch(game, canvasRoot);
-```
-
-The fake host keeps everything in memory. Its question service draws a small panel with "Right", "Wrong" and "Close" buttons in the area the game passes; tests can answer with `AnswerNext(bool)`. `RequestExit` closes the open question session, calls `End` once, flushes the save and raises the exit. `RequestSignIn` for a guest ends the game through the exit path and the host then shows sign-in without relaunching it; for a signed-in player it does nothing. `IGameSave.Load()` never returns null (an empty `GameSaveSlot` when nothing is stored), and `IQuestionService.Open` returns null for a preset that is not available. Set `host.FakePlayer.IsGuest = true` to test the sign-in flow, and use `host.FakeEntitlements.Grant("product")` to unlock products.
-
-The Testing assembly compiles only in the Editor or when the scripting define `KRUCHAANG_GAMES_FAKE_HOST` is set. A standalone development player build (for example a MythArmy DevScene or StressScene) must add that define in Player Settings. `FakeTheme` needs the TMP Essential Resources imported (Window > TextMeshPro > Import TMP Essential Resources); without them its fonts are null.
 
 ## Host bridge
 
@@ -111,3 +97,16 @@ bash "Tools~/check-metas.sh"
 ## Versioning
 
 Semver tags `vX.Y.Z`; a breaking change raises the major version. Chang compiles exactly one SDK version. Each game package declares the SDK version it needs as a dependency in its `package.json`, so a mismatch fails package resolution or compilation. `SdkInfo.Major` and `SdkInfo.Minor` are for logs and docs only.
+
+## Migration from v0
+
+| v0 type | v1 replacement |
+|---|---|
+| `IMinigame`, `IGameHost` | Create `HostBridge` at startup, await `Started`, react to `Paused` / `Resumed` / `BackRequested`, and call `Exit` |
+| `MinigameDefinition` | Delete the asset; register the game in KruChaangPlatform's `catalog/dev.json` and `catalog/production.json` |
+| `IGameSave`, `GameSaveSlot` | Read and write game saves with revision numbers through `BackendClient` (`GetSaveAsync`, `PutSaveAsync`) |
+| `IQuestionService`, `IQuestionSession`, `QuestionPreset`, `QuestionAvailability`, `AnswerResult` | Render the question panel in the game, load words and sentences with `ContentClient`, apply answers with `LearningRules`, and post changed logs with `BackendClient` |
+| `IEntitlements`, `ProductInfo`, `PurchaseResult` (v0) | Read owned products through `BackendClient.GetEntitlementsAsync`; request purchases and sign-in through `HostBridge` / `PlayerSession` |
+| `IPlayerContext` | Use `PlayerSession` (`IsHosted`, `IsGuest`, `Environment`, `UiLanguage`, `LearnLanguage`) |
+| `IGameLocalization`, `IGameAudio`, `IGameTheme` | Use `LocalizationTable` for game CSVs and manage game audio/theme assets directly |
+| `FakeGameHost` and v0 fakes | Use `FakeHost`, `FakeBackend`, and `FakeStandaloneAuth` in `KruChaang.Games.Sdk.Testing` |
