@@ -66,3 +66,24 @@ jobs:
             echo "$changes"
             exit 1
           fi
+
+  webgl-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .ci/HostProject/Library
+          key: Library-WebGL-${{ hashFiles('.ci/HostProject/Packages/manifest.json', '.ci/HostProject/Packages/packages-lock.json', '.ci/HostProject/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-WebGL-
+      - name: Build WebGL smoke scene
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .ci/HostProject
+          targetPlatform: WebGL
+          buildMethod: SmokeBuild.WebGL
+          buildsPath: .ci/build

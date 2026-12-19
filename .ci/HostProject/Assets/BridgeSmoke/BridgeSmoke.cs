@@ -12,14 +12,19 @@ public class BridgeSmoke : MonoBehaviour
 #endif
 
     private HostBridge bridge;
+    private PlayerSession session;
+    private BackendClient backendClient;
+    private ContentClient contentClient;
     private bool paused;
     private bool confirmExit;
     private int tokenLength;
     private string note = string.Empty;
     private string lastReport;
     private string parsedPlayerId;
+    private string sessionStateText = "Pending";
+    private int smokeLearningMark;
 
-    private void Start()
+    private async void Start()
     {
         var options = new HostBridgeOptions { LogTraffic = Debug.isDebugBuild };
         if (Debug.isDebugBuild)
@@ -29,10 +34,31 @@ public class BridgeSmoke : MonoBehaviour
 
         var parsed = JsonConvert.DeserializeObject<BackendPlayer>("{\"playerId\":\"smoke-player-7\",\"env\":\"dev\",\"signInProvider\":\"guest\"}");
         parsedPlayerId = parsed == null ? "parse failed" : parsed.PlayerId;
+        smokeLearningMark = LearningRules.UpdateMark(LearningQuestionKind.SelectWord, 2, 1, false, true).Mark;
+
         bridge = HostBridge.Create(options);
         bridge.Paused += OnPaused;
         bridge.Resumed += OnResumed;
         bridge.BackRequested += OnBack;
+
+        try
+        {
+            session = await PlayerSession.CreateAsync(bridge, new PlayerSessionOptions
+            {
+                GameId = "smoke",
+                EditorEnvironment = GameEnvironment.Dev
+            });
+            backendClient = session.Backend;
+            contentClient = session.Content;
+            sessionStateText = session.State.ToString();
+        }
+        catch (Exception)
+        {
+            var env = GameEnvironment.Dev;
+            backendClient = new BackendClient(EnvironmentTable.ApiUrl(env), new UnityWebRequestTransport(), new HostTokenSource(bridge.Protocol));
+            contentClient = new ContentClient(EnvironmentTable.ContentUrl(env));
+            sessionStateText = SessionState.NeedsSignIn.ToString();
+        }
     }
 
     private void OnPaused()
@@ -68,6 +94,27 @@ public class BridgeSmoke : MonoBehaviour
         }
     }
 
+    private async void TestPurchase()
+    {
+        try
+        {
+            if (session != null)
+            {
+                var outcome = await session.PurchaseAsync("smoke.product");
+                note = $"Purchase: {outcome.Result} owned={outcome.IsOwned}";
+            }
+            else
+            {
+                var result = await bridge.RequestPurchaseAsync("smoke.product");
+                note = $"Purchase: {result}";
+            }
+        }
+        catch (Exception exception)
+        {
+            note = $"Purchase failed: {exception.Message}";
+        }
+    }
+
     private string StateText()
     {
         if (!bridge.Started.IsCompleted)
@@ -92,24 +139,32 @@ public class BridgeSmoke : MonoBehaviour
         var state = StateText();
         var launch = bridge.Launch;
         var length = launch != null && tokenLength == 0 ? launch.Token.Length : tokenLength;
-        var report = $"{state} | paused={paused} | platform={(launch == null ? "-" : launch.Platform)} | token={length} | player={parsedPlayerId} | {note}";
+        var clientsReady = backendClient != null && contentClient != null;
+        var report = $"{state} | paused={paused} | platform={(launch == null ? "-" : launch.Platform)} | token={length} | player={parsedPlayerId} | session={sessionStateText} | mark={smokeLearningMark} | clients={clientsReady} | {note}";
         if (report != lastReport)
         {
             lastReport = report;
             Report(report);
         }
 
-        GUILayout.BeginArea(new Rect(10, 10, 440, 440));
+        GUILayout.BeginArea(new Rect(10, 10, 440, 460));
         GUILayout.Label($"State: {state}");
+        GUILayout.Label($"Session: {sessionStateText}");
         GUILayout.Label($"Environment: {(launch == null ? "-" : EnvironmentTable.ToWireName(launch.Environment))}");
         GUILayout.Label($"Platform: {(launch == null ? "-" : launch.Platform)}");
         GUILayout.Label($"Paused: {paused}");
         GUILayout.Label($"Token length: {length}");
         GUILayout.Label($"Parsed player id: {parsedPlayerId}");
+        GUILayout.Label($"Learning mark: {smokeLearningMark}");
         GUILayout.Label(note);
         if (GUILayout.Button("Refresh token"))
         {
             RefreshToken();
+        }
+
+        if (GUILayout.Button("Purchase"))
+        {
+            TestPurchase();
         }
 
         if (GUILayout.Button("Exit"))

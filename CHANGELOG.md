@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0
 
 ### Added
 
@@ -10,6 +10,12 @@
 - `LearningRules` (`UpdateMark`, `AppendAnswer`, `GetHiddenWordIndices`, `CheckSentence`, `NormalizeUtcTime`), models (`LearningQuestionKind`, `MarkUpdateResult`, `SentenceCheckWord`, `SentenceCheckResult`), `Tools~/fetch-vectors.sh`, and pinned vector suite from `DeMoZ/KruChaangPlatform` tag `vectors-v1.0.0`.
 - Protocol 1 purchase and sign-in requests (`PurchaseResult`, `PurchaseOutcome`, `ProtocolBridge.RequestPurchaseAsync` / `RequestSignIn`, `HostBridge` forwarding, `PlayerSession.PurchaseAsync` with entitlements confirmation, and `PlayerSession.RequestSignIn`).
 - v1 testing fakes in `KruChaang.Games.Sdk.Testing` (`FakeHost` with `Install()` runner, `FakeBackend`, `FakeStandaloneAuth`, `FakeGoogleIdTokenSource`, `ImmediateDelay`).
+- CI `webgl-build` job in `.github/workflows/ci.yml` building the `BridgeSmoke` WebGL scene with High managed stripping.
+
+### Changed
+
+- Package version bumped from `1.0.0-spike` to `1.0.0`; `com.unity.ugui` dependency dropped; `com.unity.services.authentication` (`3.6.0`), `com.unity.modules.audio` (`1.0.0`), and `com.unity.modules.unitywebrequestaudio` (`1.0.0`) added.
+- `BridgeSmoke` extended to exercise `PlayerSession`, `BackendClient`, `ContentClient`, `LearningRules`, and `PurchaseAsync`.
 
 ### Removed
 

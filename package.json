@@ -1,8 +1,8 @@
 {
   "name": "com.kruchaang.games.sdk",
-  "version": "1.0.0-spike",
+  "version": "1.0.0",
   "displayName": "KruChaang Games SDK",
-  "description": "Client library for Unity WebGL games opened by the Chang app or running standalone: host bridge (protocol 1) and backend client.",
+  "description": "Client library for Unity WebGL games opened by the Chang app or running standalone: host bridge (protocol 1), player session, backend client, content client, and learning rules.",
   "unity": "6000.3",
   "documentationUrl": "https://github.com/DeMoZ/ChangGamesSdk",
   "dependencies": {
