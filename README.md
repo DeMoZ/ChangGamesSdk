@@ -198,7 +198,7 @@ bash "Tools~/check-metas.sh"
 ```
 
 - `Tools~/check-metas.sh` checks that every imported file and folder has a committed `.meta` with a unique GUID and no orphaned `.meta` remains (paths starting with `.` or ending with `~` are not imported by Unity).
-- `.github/workflows/ci.yml` runs on pushes (all branches and `v*` tags) and pull requests into `main` with three jobs: `meta-check` (runs `bash "Tools~/check-metas.sh"`), `editmode-tests` (`game-ci/unity-test-runner@v4` on `.ci/HostProject`, failing if no tests ran or if Unity wrote changes into the package), and `webgl-build` (`game-ci/unity-builder@v4` building the `BridgeSmoke` scene for WebGL with High managed stripping).
+- `.github/workflows/ci.yml` runs on pushes (all branches and `v*` tags) and pull requests into `main` with three jobs: `meta-check` (runs `bash "Tools~/check-metas.sh"`), `editmode-tests` (`game-ci/unity-test-runner@v4` on `.ci/HostProject`, failing if no tests ran or if Unity wrote changes into the package), and `webgl-build` (`game-ci/unity-builder@v6` building the `BridgeSmoke` scene for WebGL with High managed stripping).
 - Required GitHub Actions repository secrets for `editmode-tests` and `webgl-build`: for Unity 6000.3 Personal in CI, set `UNITY_EMAIL` and `UNITY_PASSWORD` and omit `UNITY_LICENSE` so `game-ci` uses `personal` activation (`UNITY_LICENSE` is only for license-file activation).
 
 ## Versioning
