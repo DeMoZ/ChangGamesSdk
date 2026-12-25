@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  meta-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check metas
+        run: bash "Tools~/check-metas.sh"
+
+  editmode-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .ci/HostProject/Library
+          key: Library-${{ hashFiles('.ci/HostProject/Packages/manifest.json', '.ci/HostProject/Packages/packages-lock.json', '.ci/HostProject/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-
+      - name: Run EditMode tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .ci/HostProject
+          testMode: editmode
+          artifactsPath: .ci/artifacts
+          checkName: EditMode test results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EditMode test results
+          path: .ci/artifacts
+      - name: Fail when no test ran
+        run: |
+          if [ ! -f .ci/artifacts/editmode-results.xml ]; then
+            echo "The results file is missing"
+            exit 1
+          fi
+          if ! grep -q '<test-run ' .ci/artifacts/editmode-results.xml; then
+            echo "The results file has no test-run element"
+            exit 1
+          fi
+          if grep '<test-run ' .ci/artifacts/editmode-results.xml | grep -q 'total="0"'; then
+            echo "The results contain no tests"
+            exit 1
+          fi
+      - name: Fail when Unity changed the package
+        run: |
+          changes="$(git status --porcelain -- . ':!.ci')"
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            exit 1
+          fi
+
+  webgl-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .ci/HostProject/Library
+          key: Library-WebGL-${{ hashFiles('.ci/HostProject/Packages/manifest.json', '.ci/HostProject/Packages/packages-lock.json', '.ci/HostProject/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-WebGL-
+      - name: Build WebGL smoke scene
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .ci/HostProject
+          targetPlatform: WebGL
+          buildMethod: SmokeBuild.WebGL
+          buildsPath: .ci/build

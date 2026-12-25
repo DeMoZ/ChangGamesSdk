@@ -1,0 +1,11 @@
+.ci/HostProject/Library/
+.ci/HostProject/Temp/
+.ci/HostProject/Logs/
+.ci/HostProject/UserSettings/
+.ci/HostProject/obj/
+.ci/HostProject/Build/
+.ci/HostProject/*.csproj
+.ci/HostProject/*.sln
+artifacts/
+!Tools~/
+!WebGLTemplates~/

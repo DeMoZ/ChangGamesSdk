@@ -2,15 +2,15 @@
   "name": "KruChaang.Games.Sdk.Testing",
   "rootNamespace": "KruChaang.Games.Testing",
   "references": [
-    "KruChaang.Games.Sdk",
-    "Unity.TextMeshPro",
-    "UnityEngine.UI"
+    "KruChaang.Games.Sdk"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll"
+  ],
   "autoReferenced": false,
   "defineConstraints": [
     "UNITY_EDITOR || KRUCHAANG_GAMES_FAKE_HOST"

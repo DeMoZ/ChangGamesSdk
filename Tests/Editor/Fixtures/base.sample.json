@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "contentVersion": "a1b2c3d4e5f6",
+  "learnLanguage": "th",
+  "books": {
+    "vocabulary": [
+      {
+        "key": "mix",
+        "name": "Mix",
+        "lessons": [
+          ["No Not", "Yes"]
+        ]
+      }
+    ],
+    "sentences": [
+      {
+        "key": "intro",
+        "name": "Intro",
+        "lessons": [
+          ["s_1"]
+        ]
+      }
+    ]
+  },
+  "words": [
+    {
+      "key": "No Not",
+      "learnWord": "ไม่",
+      "phonetics": "mâi",
+      "translations": {
+        "en": "No / Not",
+        "ru": "Нет / Не"
+      },
+      "media": {
+        "image": "Images/Mix/No Not.png",
+        "sound": {
+          "female": "SoundWords/Thai/Female/Mix/No Not.mp3",
+          "male": "SoundWords/Thai/Male/Mix/No Not.mp3"
+        }
+      }
+    },
+    {
+      "key": "Yes",
+      "learnWord": "ใช่",
+      "phonetics": "châi",
+      "translations": {
+        "en": "Yes",
+        "ru": "Да"
+      },
+      "media": {}
+    }
+  ],
+  "sentences": [
+    {
+      "key": "s_1",
+      "translations": {
+        "en": "It is {0}",
+        "ru": "Это {0}"
+      },
+      "words": [
+        {
+          "wordKey": "No Not",
+          "displayIndex": 0,
+          "modifiers": 3
+        },
+        {
+          "wordKey": "Yes",
+          "displayIndex": 1,
+          "modifiers": 0
+        }
+      ]
+    }
+  ]
+}

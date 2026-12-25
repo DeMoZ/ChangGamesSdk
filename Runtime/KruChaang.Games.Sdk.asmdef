@@ -2,13 +2,17 @@
   "name": "KruChaang.Games.Sdk",
   "rootNamespace": "KruChaang.Games",
   "references": [
-    "Unity.TextMeshPro"
+    "Unity.Services.Authentication",
+    "Unity.Services.Core",
+    "Unity.Services.Core.Environments"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll"
+  ],
   "autoReferenced": true,
   "defineConstraints": [],
   "versionDefines": [],
